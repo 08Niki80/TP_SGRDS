@@ -1,0 +1,10 @@
+# Variables d'environnement locales (BDD, SMTP, clés)
+.env
+
+# Dépendances et fichiers temporaires CodeIgniter
+/writable/*
+!/writable/.gitkeep
+!/writable/**/index.html
+
+# fichiers ide
+.vscode/

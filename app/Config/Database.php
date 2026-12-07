@@ -26,28 +26,28 @@ class Database extends Config
      */
     public array $default = [
         'DSN'          => '',
-        'hostname'     => '163.5.141.42',
-        'username'     => 'page10',
-        'password'     => 'page10',
-        'database'     => 'ci4',
-        'DBDriver'     => 'Postgre',
-        'DBPrefix'     => '',
-        'pConnect'     => false,
-        'DBDebug'      => true,
-        'charset'      => 'utf8',
-        'DBCollat'     => 'utf8_general_ci',
+        'hostname'     => 'localhost',
+        'username'     => '',
+        'password'     => '',
+        'database'     => '',
+		'DBDriver' => 'Postgre',
+		'DBPrefix' => '',
+		'pConnect' => false,
+		'DBDebug'  => true,
+		'charset'  => 'utf8',
+		'DBCollat' => '',
         'swapPre'      => '',
         'encrypt'      => false,
         'compress'     => false,
         'strictOn'     => false,
         'failover'     => [],
-        'port'         => 5432,
+        'port'         => 3306,
         'numberNative' => false,
-        'foundRows' => false,
-        'dateFormat' => [
-            'date' => 'Y-m-d',
+        'foundRows'    => false,
+        'dateFormat'   => [
+            'date'     => 'Y-m-d',
             'datetime' => 'Y-m-d H:i:s',
-            'time' => 'H:i:s',
+            'time'     => 'H:i:s',
         ],
     ];
 
@@ -140,7 +140,7 @@ class Database extends Config
     //     * @var array<string, mixed>
     //     */
     //    public array $default = [
-    //        'DSN'        => 'localhost:1521/XEPDB1',
+    //        'DSN'        => 'localhost:1521/FREEPDB1',
     //        'username'   => 'root',
     //        'password'   => 'root',
     //        'DBDriver'   => 'OCI8',
@@ -163,29 +163,30 @@ class Database extends Config
      * @var array<string, mixed>
      */
     public array $tests = [
-        'DSN' => '',
-        'hostname' => '127.0.0.1',
-        'username' => '',
-        'password' => '',
-        'database' => ':memory:',
-        'DBDriver' => 'SQLite3',
-        'DBPrefix' => 'db_',  // Needed to ensure we're working correctly with prefixes live. DO NOT REMOVE FOR CI DEVS
-        'pConnect' => false,
-        'DBDebug' => true,
-        'charset' => 'utf8',
-        'DBCollat' => '',
-        'swapPre' => '',
-        'encrypt' => false,
-        'compress' => false,
-        'strictOn' => false,
-        'failover' => [],
-        'port' => 3306,
+        'DSN'         => '',
+        'hostname'    => '127.0.0.1',
+        'username'    => '',
+        'password'    => '',
+        'database'    => ':memory:',
+        'DBDriver'    => 'SQLite3',
+        'DBPrefix'    => 'db_',  // Needed to ensure we're working correctly with prefixes live. DO NOT REMOVE FOR CI DEVS
+        'pConnect'    => false,
+        'DBDebug'     => true,
+        'charset'     => 'utf8',
+        'DBCollat'    => '',
+        'swapPre'     => '',
+        'encrypt'     => false,
+        'compress'    => false,
+        'strictOn'    => true,
+        'failover'    => [],
+        'port'        => 3306,
         'foreignKeys' => true,
         'busyTimeout' => 1000,
-        'dateFormat' => [
-            'date' => 'Y-m-d',
+        'synchronous' => null,
+        'dateFormat'  => [
+            'date'     => 'Y-m-d',
             'datetime' => 'Y-m-d H:i:s',
-            'time' => 'H:i:s',
+            'time'     => 'H:i:s',
         ],
     ];
 
