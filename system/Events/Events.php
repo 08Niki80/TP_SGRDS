@@ -85,7 +85,7 @@ class Events
         }
 
         $files = array_filter(array_map(
-            realpath(...),
+            static fn (string $file): false|string => realpath($file),
             $files,
         ));
 
@@ -283,24 +283,5 @@ class Events
     public static function getPerformanceLogs()
     {
         return static::$performanceLog;
-    }
-
-    /**
-     * Cleanup performance log and request-specific listeners for worker mode.
-     *
-     * Called at the END of each request to clean up state.
-     *
-     * @param list<string> $resetEventListeners Additional event names to reset.
-     */
-    public static function cleanupForWorkerMode(array $resetEventListeners = []): void
-    {
-        if (CI_DEBUG) {
-            static::$performanceLog = [];
-            static::removeAllListeners('DBQuery');
-        }
-
-        foreach ($resetEventListeners as $event) {
-            static::removeAllListeners($event);
-        }
     }
 }

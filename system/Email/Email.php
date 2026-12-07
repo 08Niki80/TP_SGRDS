@@ -197,7 +197,7 @@ class Email
      *
      * @see http://www.ietf.org/rfc/rfc822.txt
      *
-     * @var "\n"|"\r\n"
+     * @var "\r\n"|"n"
      */
     public $CRLF = "\r\n";
 
@@ -280,11 +280,6 @@ class Email
      * @var bool
      */
     protected $SMTPAuth = false;
-
-    /**
-     * Which SMTP authentication method to use: login, plain
-     */
-    protected string $SMTPAuthMethod = 'login';
 
     /**
      * Whether to send a Reply-To header
@@ -844,7 +839,7 @@ class Email
      */
     public function setCRLF($CRLF = "\n")
     {
-        $this->CRLF = in_array($CRLF, ["\n", "\r\n", "\r"], true) ? $CRLF : "\n";
+        $this->CRLF = ! in_array($CRLF, ["\n", "\r\n", "\r"], true) ? "\n" : $CRLF;
 
         return $this;
     }
@@ -1335,6 +1330,89 @@ class Email
      */
     protected function prepQuotedPrintable($str)
     {
+        // ASCII code numbers for "safe" characters that can always be
+        // used literally, without encoding, as described in RFC 2049.
+        // http://www.ietf.org/rfc/rfc2049.txt
+        static $asciiSafeChars = [
+            // ' (  )   +   ,   -   .   /   :   =   ?
+            39,
+            40,
+            41,
+            43,
+            44,
+            45,
+            46,
+            47,
+            58,
+            61,
+            63,
+            // numbers
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            // upper-case letters
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            // lower-case letters
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121,
+            122,
+        ];
+
         // We are intentionally wrapping so mail servers will encode characters
         // properly and MUAs will behave, so {unwrap} must go!
         $str = str_replace(['{unwrap}', '{/unwrap}'], '', $str);
@@ -1355,55 +1433,46 @@ class Email
             $str = str_replace(["\r\n", "\r"], "\n", $str);
         }
 
-        static $asciiSafeChars;
-        if ($asciiSafeChars === null) {
-            $safeChars      = [39, 40, 41, 43, 44, 45, 46, 47, 58, 61, 63];
-            $safeChars      = array_merge($safeChars, range(48, 57), range(65, 90), range(97, 122));
-            $asciiSafeChars = array_fill_keys($safeChars, true);
-        }
-
+        $escape = '=';
         $output = '';
 
         foreach (explode("\n", $str) as $line) {
-            $length  = static::strlen($line);
-            $temp    = '';
-            $tempLen = 0;
+            $length = static::strlen($line);
+            $temp   = '';
 
             // Loop through each character in the line to add soft-wrap
             // characters at the end of a line " =\r\n" and add the newly
             // processed line(s) to the output (see comment on $crlf class property)
             for ($i = 0; $i < $length; $i++) {
-                $char    = $line[$i];
-                $ascii   = ord($char);
-                $charLen = 1;
+                // Grab the next character
+                $char  = $line[$i];
+                $ascii = ord($char);
 
                 // Convert spaces and tabs but only if it's the end of the line
                 if ($ascii === 32 || $ascii === 9) {
                     if ($i === ($length - 1)) {
-                        $char    = sprintf('=%02X', $ascii);
-                        $charLen = 3;
+                        $char = $escape . sprintf('%02s', dechex($ascii));
                     }
                 }
                 // DO NOT move this below the $ascii_safe_chars line!
                 //
                 // = (equals) signs are allowed by RFC2049, but must be encoded
                 // as they are the encoding delimiter!
-                elseif ($ascii === 61 || ! isset($asciiSafeChars[$ascii])) {
-                    $char    = sprintf('=%02X', $ascii);
-                    $charLen = 3;
+                elseif ($ascii === 61) {
+                    $char = $escape . strtoupper(sprintf('%02s', dechex($ascii)));  // =3D
+                } elseif (! in_array($ascii, $asciiSafeChars, true)) {
+                    $char = $escape . strtoupper(sprintf('%02s', dechex($ascii)));
                 }
 
                 // If we're at the character limit, add the line to the output,
                 // reset our temp variable, and keep on chuggin'
-                if (($tempLen + $charLen) >= 76) {
-                    $output .= $temp . '=' . $this->CRLF;
-                    $temp    = '';
-                    $tempLen = 0;
+                if ((static::strlen($temp) + static::strlen($char)) >= 76) {
+                    $output .= $temp . $escape . $this->CRLF;
+                    $temp = '';
                 }
 
                 // Add the character to our temporary line
                 $temp .= $char;
-                $tempLen += $charLen;
             }
 
             // Add our completed line to the output
@@ -1634,7 +1703,7 @@ class Email
             $success = $this->{$method}();
         } catch (ErrorException $e) {
             $success = false;
-            log_message('error', 'Email: ' . $method . ' threw ' . $e);
+            log_message('error', 'Email: ' . $method . ' throwed ' . $e);
         }
 
         if (! $success) {
@@ -1956,72 +2025,45 @@ class Email
             return true;
         }
 
-        // If no username or password is set
-        if ($this->SMTPUser === '' || $this->SMTPPass === '') {
+        if ($this->SMTPUser === '' && $this->SMTPPass === '') {
             $this->setErrorMessage(lang('Email.noSMTPAuth'));
 
             return false;
         }
 
-        // normalize in case user entered capital words LOGIN/PLAIN
-        $this->SMTPAuthMethod = strtolower($this->SMTPAuthMethod);
-
-        // Validate supported authentication methods
-        if (! in_array($this->SMTPAuthMethod, ['login', 'plain'], true)) {
-            $this->setErrorMessage(lang('Email.invalidSMTPAuthMethod', [$this->SMTPAuthMethod]));
-
-            return false;
-        }
-
-        $upperAuthMethod = strtoupper($this->SMTPAuthMethod);
-        // send initial 'AUTH' command
-        $this->sendData('AUTH ' . $upperAuthMethod);
+        $this->sendData('AUTH LOGIN');
         $reply = $this->getSMTPData();
 
         if (str_starts_with($reply, '503')) {    // Already authenticated
             return true;
         }
 
-        // if 'AUTH' command is unsuported by the server
         if (! str_starts_with($reply, '334')) {
-            $this->setErrorMessage(lang('Email.failureSMTPAuthMethod', [$upperAuthMethod]));
+            $this->setErrorMessage(lang('Email.failedSMTPLogin', [$reply]));
 
             return false;
         }
 
-        switch ($this->SMTPAuthMethod) {
-            case 'login':
-                $this->sendData(base64_encode($this->SMTPUser));
-                $reply = $this->getSMTPData();
+        $this->sendData(base64_encode($this->SMTPUser));
+        $reply = $this->getSMTPData();
 
-                if (! str_starts_with($reply, '334')) {
-                    $this->setErrorMessage(lang('Email.SMTPAuthUsername', [$reply]));
+        if (! str_starts_with($reply, '334')) {
+            $this->setErrorMessage(lang('Email.SMTPAuthUsername', [$reply]));
 
-                    return false;
-                }
-
-                $this->sendData(base64_encode($this->SMTPPass));
-                break;
-
-            case 'plain':
-                // send credentials as the single second command
-                $authString = "\0" . $this->SMTPUser . "\0" . $this->SMTPPass;
-
-                $this->sendData(base64_encode($authString));
-                break;
+            return false;
         }
 
+        $this->sendData(base64_encode($this->SMTPPass));
         $reply = $this->getSMTPData();
-        if (! str_starts_with($reply, '235')) {  // Authentication failed
-            $errorMessage = $this->SMTPAuthMethod === 'plain' ? 'Email.SMTPAuthCredentials' : 'Email.SMTPAuthPassword';
 
-            $this->setErrorMessage(lang($errorMessage, [$reply]));
+        if (! str_starts_with($reply, '235')) {
+            $this->setErrorMessage(lang('Email.SMTPAuthPassword', [$reply]));
 
             return false;
         }
 
         if ($this->SMTPKeepAlive) {
-            $this->SMTPAuth = false; // Prevent re-authentication for keep-alive sessions
+            $this->SMTPAuth = false;
         }
 
         return true;
@@ -2180,7 +2222,7 @@ class Email
     {
         $mime = Mimes::guessTypeFromExtension(strtolower($ext));
 
-        return empty($mime) ? 'application/x-unknown-content-type' : $mime;
+        return ! empty($mime) ? $mime : 'application/x-unknown-content-type';
     }
 
     public function __destruct()
@@ -2191,7 +2233,7 @@ class Email
             } catch (ErrorException $e) {
                 $protocol = $this->getProtocol();
                 $method   = 'sendWith' . ucfirst($protocol);
-                log_message('error', 'Email: ' . $method . ' threw ' . $e);
+                log_message('error', 'Email: ' . $method . ' throwed ' . $e);
             }
         }
     }

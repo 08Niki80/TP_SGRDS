@@ -109,7 +109,7 @@ class Forge extends BaseForge
 
             if (! empty($field['default'])) {
                 $sqls[] = $sql . ' ALTER COLUMN ' . $this->db->escapeIdentifiers($field['name'])
-                    . " SET {$field['default']}";
+                    . " SET DEFAULT {$field['default']}";
             }
 
             $nullable = true; // Nullable by default.

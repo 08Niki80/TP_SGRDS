@@ -125,7 +125,7 @@ class Cell
     public function prepareParams($params)
     {
         if (
-            in_array($params, [null, '', []], true)
+            ($params === null || $params === '' || $params === [])
             || (! is_string($params) && ! is_array($params))
         ) {
             return [];
@@ -152,6 +152,10 @@ class Cell
 
             $params = $newParams;
             unset($newParams);
+        }
+
+        if ($params === []) {
+            return [];
         }
 
         return $params;

@@ -20,7 +20,6 @@ use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Cache;
 
 /**
  * Page Cache filter
@@ -29,17 +28,9 @@ class PageCache implements FilterInterface
 {
     private readonly ResponseCache $pageCache;
 
-    /**
-     * @var list<int>
-     */
-    private readonly array $cacheStatusCodes;
-
-    public function __construct(?Cache $config = null)
+    public function __construct()
     {
-        $config ??= config('Cache');
-
-        $this->pageCache        = service('responsecache');
-        $this->cacheStatusCodes = $config->cacheStatusCodes ?? []; // @phpstan-ignore nullCoalesce.property
+        $this->pageCache = service('responsecache');
     }
 
     /**
@@ -55,7 +46,13 @@ class PageCache implements FilterInterface
 
         $response = service('response');
 
-        return $this->pageCache->get($request, $response);
+        $cachedResponse = $this->pageCache->get($request, $response);
+
+        if ($cachedResponse instanceof ResponseInterface) {
+            return $cachedResponse;
+        }
+
+        return null;
     }
 
     /**
@@ -70,7 +67,6 @@ class PageCache implements FilterInterface
         if (
             ! $response instanceof DownloadResponse
             && ! $response instanceof RedirectResponse
-            && ($this->cacheStatusCodes === [] || in_array($response->getStatusCode(), $this->cacheStatusCodes, true))
         ) {
             // Cache it without the performance metrics replaced
             // so that we can have live speed updates along the way.

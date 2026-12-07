@@ -150,9 +150,9 @@ class Builder extends BaseBuilder
     /**
      * Compiles a delete string and runs the query
      *
-     * @param array<int|string, mixed>|RawSql|string $where
+     * @param mixed $where
      *
-     * @return bool|string
+     * @return mixed
      *
      * @throws DatabaseException
      */
@@ -248,7 +248,7 @@ class Builder extends BaseBuilder
             $sql .= 'ON (' . implode(
                 ' AND ',
                 array_map(
-                    static fn ($key, $value): RawSql|string => (
+                    static fn ($key, $value) => (
                         ($value instanceof RawSql && is_string($key))
                         ?
                         $table . '.' . $key . ' = ' . $value
@@ -353,7 +353,7 @@ class Builder extends BaseBuilder
             $sql .= implode(
                 ' AND ',
                 array_map(
-                    static fn ($key, $value): RawSql|string => (
+                    static fn ($key, $value) => (
                         ($value instanceof RawSql && is_string($key))
                         ?
                         $table . '.' . $key . ' = ' . $value
@@ -442,7 +442,7 @@ class Builder extends BaseBuilder
             $sql .= 'WHERE ' . implode(
                 ' AND ',
                 array_map(
-                    static fn ($key, $value): RawSql|string => (
+                    static fn ($key, $value) => (
                         $value instanceof RawSql ?
                         $value :
                         (
@@ -457,7 +457,11 @@ class Builder extends BaseBuilder
             );
 
             // convert binds in where
-            $this->convertWhereBindsForBatch();
+            foreach ($this->QBWhere as $key => $where) {
+                foreach ($this->binds as $field => $bind) {
+                    $this->QBWhere[$key]['condition'] = str_replace(':' . $field . ':', $bind[0], $where['condition']);
+                }
+            }
 
             $sql .= ' ' . str_replace(
                 'WHERE ',

@@ -65,12 +65,10 @@ class Database
 
     /**
      * Creates a Forge instance for the current database type.
-     *
-     * @param BaseConnection $db
      */
     public function loadForge(ConnectionInterface $db): Forge
     {
-        if ($db->connID === false) {
+        if (! $db->connID) {
             $db->initialize();
         }
 
@@ -79,12 +77,10 @@ class Database
 
     /**
      * Creates an instance of Utils for the current database type.
-     *
-     * @param BaseConnection $db
      */
     public function loadUtils(ConnectionInterface $db): BaseUtils
     {
-        if ($db->connID === false) {
+        if (! $db->connID) {
             $db->initialize();
         }
 
@@ -100,7 +96,7 @@ class Database
     {
         $dsn = parse_url($params['DSN']);
 
-        if (in_array($dsn, [0, '', '0', [], false, null], true)) {
+        if ($dsn === 0 || $dsn === '' || $dsn === '0' || $dsn === [] || $dsn === false || $dsn === null) {
             throw new InvalidArgumentException('Your DSN connection string is invalid.');
         }
 
@@ -140,9 +136,9 @@ class Database
      */
     protected function initDriver(string $driver, string $class, $argument): object
     {
-        $classname = str_contains($driver, '\\')
-            ? $driver . '\\' . $class
-            : "CodeIgniter\\Database\\{$driver}\\{$class}";
+        $classname = (! str_contains($driver, '\\'))
+            ? "CodeIgniter\\Database\\{$driver}\\{$class}"
+            : $driver . '\\' . $class;
 
         return new $classname($argument);
     }

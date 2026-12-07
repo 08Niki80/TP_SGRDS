@@ -185,22 +185,10 @@ if (! function_exists('command')) {
             $params[$arg] = $value;
         }
 
-        $bufferLevel = ob_get_level();
+        ob_start();
+        service('commands')->run($command, $params);
 
-        try {
-            ob_start();
-            service('commands')->run($command, $params);
-
-            if (ob_get_level() <= $bufferLevel) {
-                return false;
-            }
-
-            return ob_get_contents();
-        } finally {
-            while (ob_get_level() > $bufferLevel) {
-                ob_end_clean();
-            }
-        }
+        return ob_get_clean();
     }
 }
 
@@ -228,19 +216,9 @@ if (! function_exists('cookie')) {
     /**
      * Simpler way to create a new Cookie instance.
      *
-     * @param string $name  Name of the cookie
-     * @param string $value Value of the cookie
-     * @param array{
-     *     prefix?: string,
-     *     max-age?: int|numeric-string,
-     *     expires?: DateTimeInterface|int|string,
-     *     path?: string,
-     *     domain?: string,
-     *     secure?: bool,
-     *     httponly?: bool,
-     *     samesite?: string,
-     *     raw?: bool
-     * } $options Cookie configuration options
+     * @param string $name    Name of the cookie
+     * @param string $value   Value of the cookie
+     * @param array  $options Array of options to be passed to the cookie
      *
      * @throws CookieException
      */
@@ -374,27 +352,7 @@ if (! function_exists('db_connect')) {
      * If $getShared === false then a new connection instance will be provided,
      * otherwise it will all calls will return the same instance.
      *
-     * @param array{
-     *     DSN?: string,
-     *     hostname?: string,
-     *     username?: string,
-     *     password?: string,
-     *     database?: string,
-     *     DBDriver?: 'MySQLi'|'OCI8'|'Postgre'|'SQLite3'|'SQLSRV',
-     *     DBPrefix?: string,
-     *     pConnect?: bool,
-     *     DBDebug?: bool,
-     *     charset?: string,
-     *     DBCollat?: string,
-     *     swapPre?: string,
-     *     encrypt?: bool,
-     *     compress?: bool,
-     *     strictOn?: bool,
-     *     failover?: array<string, mixed>,
-     *     port?: int,
-     *     dateFormat?: array<string, string>,
-     *     foreignKeys?: bool
-     * }|ConnectionInterface|string|null $db
+     * @param array|ConnectionInterface|string|null $db
      *
      * @return BaseConnection
      */
@@ -411,23 +369,17 @@ if (! function_exists('env')) {
      * retrieving values set from the .env file for
      * use in config files.
      *
-     * @param mixed $default
+     * @param array<int|string, mixed>|bool|float|int|object|string|null $default
      *
-     * @return mixed
+     * @return array<int|string, mixed>|bool|float|int|object|string|null
      */
     function env(string $key, $default = null)
     {
-        $value = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (reads live $_SERVER, not the snapshot service)
+        $value = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key);
 
         // Not found? Return the default value
         if ($value === false) {
             return $default;
-        }
-
-        // Non-string values (e.g. $_SERVER['argc'] is int, $_SERVER['argv'] is array in CLI)
-        // must be returned as-is to avoid TypeError from strtolower().
-        if (! is_string($value)) {
-            return $value;
         }
 
         // Handle any boolean values
@@ -450,13 +402,13 @@ if (! function_exists('esc')) {
      * If $data is an array, then it loops over it, escaping each
      * 'value' of the key/value pairs.
      *
-     * @param array<int|string, array<int|string, mixed>|string>|string $data
-     * @param 'attr'|'css'|'html'|'js'|'raw'|'url'                      $context
-     * @param string|null                                               $encoding Current encoding for escaping.
-     *                                                                            If not UTF-8, we convert strings from this encoding
-     *                                                                            pre-escaping and back to this encoding post-escaping.
+     * @param array|string                         $data
+     * @param 'attr'|'css'|'html'|'js'|'raw'|'url' $context
+     * @param string|null                          $encoding Current encoding for escaping.
+     *                                                       If not UTF-8, we convert strings from this encoding
+     *                                                       pre-escaping and back to this encoding post-escaping.
      *
-     * @return ($data is string ? string : array<int|string, array<int|string, mixed>|string>)
+     * @return array|string
      *
      * @throws InvalidArgumentException
      */
@@ -473,10 +425,8 @@ if (! function_exists('esc')) {
 
         if (is_array($data)) {
             foreach ($data as &$value) {
-                $value = esc($value, $context, $encoding);
+                $value = esc($value, $context);
             }
-
-            return $data;
         }
 
         if (is_string($data)) {
@@ -486,14 +436,16 @@ if (! function_exists('esc')) {
 
             $method = $context === 'attr' ? 'escapeHtmlAttr' : 'escape' . ucfirst($context);
 
-            static $escapers = [];
-            $cacheKey        = strtolower($encoding ?? 'utf-8');
-
-            if (! isset($escapers[$cacheKey])) {
-                $escapers[$cacheKey] = new Escaper($encoding);
+            static $escaper;
+            if (! $escaper) {
+                $escaper = new Escaper($encoding);
             }
 
-            $data = $escapers[$cacheKey]->{$method}($data);
+            if ($encoding !== null && $escaper->getEncoding() !== $encoding) {
+                $escaper = new Escaper($encoding);
+            }
+
+            $data = $escaper->{$method}($data);
         }
 
         return $data;
@@ -608,7 +560,7 @@ if (! function_exists('helper')) {
      *   2. {namespace}/Helpers
      *   3. system/Helpers
      *
-     * @param list<string>|string $filenames
+     * @param array|string $filenames
      *
      * @throws FileNotFoundException
      */
@@ -705,7 +657,7 @@ if (! function_exists('is_cli')) {
 
         // PHP_SAPI could be 'cgi-fcgi', 'fpm-fcgi'.
         // See https://github.com/codeigniter4/CodeIgniter4/pull/5393
-        return ! isset($_SERVER['REMOTE_ADDR']) && ! isset($_SERVER['REQUEST_METHOD']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (reads live $_SERVER, not the snapshot service), codeigniter.superglobalsOffsetAccess (reads live $_SERVER, not the snapshot service)
+        return ! isset($_SERVER['REMOTE_ADDR']) && ! isset($_SERVER['REQUEST_METHOD']);
     }
 }
 
@@ -776,8 +728,6 @@ if (! function_exists('lang')) {
     /**
      * A convenience method to translate a string or array of them and format
      * the result with the intl extension's MessageFormatter.
-     *
-     * @param array<array-key, float|int|string> $args
      *
      * @return list<string>|string
      */
@@ -959,57 +909,6 @@ if (! function_exists('remove_invisible_characters')) {
     }
 }
 
-if (! function_exists('render_backtrace')) {
-    /**
-     * Renders a backtrace in a nice string format.
-     *
-     * @param list<array{
-     *  file?: string,
-     *  line?: int,
-     *  class?: string,
-     *  type?: string,
-     *  function: string,
-     *  args?: list<mixed>
-     * }> $backtrace
-     */
-    function render_backtrace(array $backtrace): string
-    {
-        $backtraces = [];
-
-        foreach ($backtrace as $index => $trace) {
-            $frame = $trace + ['file' => '[internal function]', 'line' => 0, 'class' => '', 'type' => '', 'args' => []];
-
-            if ($frame['file'] !== '[internal function]') {
-                $frame['file'] = sprintf('%s(%s)', $frame['file'], $frame['line']);
-            }
-
-            unset($frame['line']);
-            $idx = $index;
-            $idx = str_pad((string) ++$idx, 2, ' ', STR_PAD_LEFT);
-
-            $args = implode(', ', array_map(static fn ($value): string => match (true) {
-                is_object($value)   => sprintf('Object(%s)', $value::class),
-                is_array($value)    => $value !== [] ? '[...]' : '[]',
-                $value === null     => 'null',
-                is_resource($value) => sprintf('resource (%s)', get_resource_type($value)),
-                default             => var_export($value, true),
-            }, $frame['args']));
-
-            $backtraces[] = sprintf(
-                '%s %s: %s%s%s(%s)',
-                $idx,
-                clean_path($frame['file']),
-                $frame['class'],
-                $frame['type'],
-                $frame['function'],
-                $args,
-            );
-        }
-
-        return implode("\n", $backtraces);
-    }
-}
-
 if (! function_exists('request')) {
     /**
      * Returns the shared Request.
@@ -1088,7 +987,7 @@ if (! function_exists('service')) {
      *  - $timer = service('timer')
      *  - $timer = \CodeIgniter\Config\Services::timer();
      *
-     * @param mixed ...$params
+     * @param array|bool|float|int|object|string|null ...$params
      */
     function service(string $name, ...$params): ?object
     {
@@ -1104,7 +1003,7 @@ if (! function_exists('single_service')) {
     /**
      * Always returns a new instance of the class.
      *
-     * @param mixed ...$params
+     * @param array|bool|float|int|object|string|null ...$params
      */
     function single_service(string $name, ...$params): ?object
     {
@@ -1190,7 +1089,7 @@ if (! function_exists('stringify_attributes')) {
     {
         $atts = '';
 
-        if (in_array($attributes, ['', [], null], true)) {
+        if ($attributes === '' || $attributes === [] || $attributes === null) {
             return $atts;
         }
 
@@ -1295,7 +1194,7 @@ if (! function_exists('class_basename')) {
     /**
      * Get the class "basename" of the given object / class.
      *
-     * @param class-string|object $class
+     * @param object|string $class
      *
      * @return string
      *
@@ -1313,9 +1212,9 @@ if (! function_exists('class_uses_recursive')) {
     /**
      * Returns all traits used by a class, its parent classes and trait of their traits.
      *
-     * @param class-string|object $class
+     * @param object|string $class
      *
-     * @return array<class-string, class-string>
+     * @return array
      *
      * @codeCoverageIgnore
      */
@@ -1339,9 +1238,9 @@ if (! function_exists('trait_uses_recursive')) {
     /**
      * Returns all traits used by a trait and its traits.
      *
-     * @param class-string $trait
+     * @param string $trait
      *
-     * @return array<class-string, class-string>
+     * @return array
      *
      * @codeCoverageIgnore
      */

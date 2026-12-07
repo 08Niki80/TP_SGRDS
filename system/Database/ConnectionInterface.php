@@ -17,8 +17,8 @@ namespace CodeIgniter\Database;
  * @template TConnection
  * @template TResult
  *
- * @property-read string                $DBDriver
  * @property      false|object|resource $connID
+ * @property-read string                $DBDriver
  */
 interface ConnectionInterface
 {
@@ -78,7 +78,7 @@ interface ConnectionInterface
      * Must return this format: ['code' => string|int, 'message' => string]
      * intval(code) === 0 means "no error".
      *
-     * @return array{code: int|string|null, message: string|null}
+     * @return array<string, int|string>
      */
     public function error(): array;
 
@@ -100,7 +100,7 @@ interface ConnectionInterface
      * Should automatically handle different connections for read/write
      * queries if needed.
      *
-     * @param array<int|string, mixed>|string|null $binds
+     * @param array|string|null $binds
      *
      * @return BaseResult<TConnection, TResult>|bool|Query
      */
@@ -137,7 +137,7 @@ interface ConnectionInterface
      * Escapes data based on type.
      * Sets boolean and null types.
      *
-     * @param mixed $str
+     * @param array|bool|float|int|object|string|null $str
      *
      * @return ($str is array ? array : float|int|string)
      */
@@ -149,7 +149,7 @@ interface ConnectionInterface
      *
      * @param array ...$params
      *
-     * @return mixed
+     * @return array|bool|float|int|object|resource|string|null
      */
     public function callFunction(string $functionName, ...$params);
 
