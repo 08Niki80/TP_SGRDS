@@ -1,0 +1,48 @@
+#-------------------------
+# Configuration locale / secrets
+#-------------------------
+.env
+!env
+
+#-------------------------
+# Dépendances Composer
+#-------------------------
+/vendor/
+
+#-------------------------
+# Dossier writable (cache, logs, sessions, uploads...)
+# On garde les index.html / .htaccess qui protègent les dossiers
+#-------------------------
+/writable/cache/*
+!/writable/cache/index.html
+
+/writable/logs/*
+!/writable/logs/index.html
+
+/writable/session/*
+!/writable/session/index.html
+
+/writable/uploads/*
+!/writable/uploads/index.html
+
+/writable/debugbar/*
+!/writable/debugbar/index.html
+
+#-------------------------
+# Tests / outils
+#-------------------------
+/build/
+/coverage/
+.phpunit.result.cache
+/phpunit.xml
+.php-cs-fixer.cache
+
+#-------------------------
+# OS / IDE
+#-------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
