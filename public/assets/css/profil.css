@@ -107,6 +107,11 @@
     margin-top: 20px;
 }
 
+.compte-buttons-row form {
+    display: flex;
+    margin: 0;
+}
+
 .compte-prenom {
     font-family: 'Itim', cursive;
     font-size: clamp(1.6rem, 3.5vw, 2.4rem);
