@@ -13,7 +13,7 @@ class RattrapageSeeder extends Seeder
             [
                 'id_rattrapage'   => 1,
                 'id_semestre'     => 1,
-                'codeEnseignant'  => 'lp000001',
+                'code_enseignant'  => 'lp000001',
                 'date_rattrapage' => '2026-12-15',
                 'heure_debut'     => '14:00',
                 'duree_minutes'   => 120,
@@ -25,7 +25,7 @@ class RattrapageSeeder extends Seeder
             [
                 'id_rattrapage'   => 2,
                 'id_semestre'     => 1,
-                'codeEnseignant'  => 'bh000002',
+                'code_enseignant'  => 'bh000002',
                 'date_rattrapage' => '2025-11-05',
                 'heure_debut'     => '10:00',
                 'duree_minutes'   => 90,

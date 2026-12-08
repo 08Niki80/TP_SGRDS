@@ -48,7 +48,7 @@ class EtudiantSeeder extends Seeder
         $data = [];
         foreach ($etudiants as [$code, $nom, $prenom, $classe, $semestre]) {
             $data[] = [
-                'code'        => $code,
+                'code_etudiant'        => $code,
                 'nom'         => $nom,
                 'prenom'      => $prenom,
                 'email'       => $code . '@etu.univ-lehavre.fr',

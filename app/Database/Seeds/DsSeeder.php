@@ -28,8 +28,8 @@ class DsSeeder extends Seeder
                 'heure_debut'    => $heure,
                 'duree_minutes'  => $duree,
                 'type_exam'      => $type,
-                'codeRessource'  => $ressource,
-                'codeEnseignant' => $ens,
+                'code_ressource'  => $ressource,
+                'code_enseignant' => $ens,
                 'etat'           => $etat,
                 'id_rattrapage'  => $rattrapage,
             ];

@@ -10,7 +10,7 @@ class SemestreSeeder extends Seeder
     {
         $data = [];
         foreach ([1, 2, 3, 4, 5, 6] as $i) {
-            $data[] = ['id_semestre' => $i, 'code' => 'S' . $i, 'annee' => '2025-2026'];
+            $data[] = ['id_semestre' => $i, 'code_semestre' => 'S' . $i, 'annee' => '2025-2026'];
         }
 
         $this->db->table('semestre')->insertBatch($data);

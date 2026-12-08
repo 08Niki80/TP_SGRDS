@@ -33,7 +33,7 @@ class EnseignantRessourceSeeder extends Seeder
 
         $data = [];
         foreach ($liens as [$ens, $res]) {
-            $data[] = ['codeEnseignant' => $ens, 'codeRessource' => $res];
+            $data[] = ['code_enseignant' => $ens, 'code_ressource' => $res];
         }
 
         $this->db->table('enseignant_ressource')->insertBatch($data);

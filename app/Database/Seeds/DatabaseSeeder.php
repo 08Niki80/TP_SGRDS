@@ -17,10 +17,9 @@ class DatabaseSeeder extends Seeder
 
         // --- Données de test (initTest_v2.sql) ---
         // Ordre imposé par les clés étrangères :
-        // rattrapage -> ds -> absence -> rattrapants
+        // rattrapage -> ds -> absence
         $this->call('RattrapageSeeder');
         $this->call('DsSeeder');
         $this->call('AbsenceSeeder');
-        $this->call('RattrapantsSeeder');
     }
 }

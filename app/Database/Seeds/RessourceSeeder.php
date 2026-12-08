@@ -85,7 +85,7 @@ class RessourceSeeder extends Seeder
 
         $data = [];
         foreach ($ressources as $code => $nom) {
-            $data[] = ['codeRessource' => $code, 'nomRessource' => $nom];
+            $data[] = ['code_ressource' => $code, 'nom_ressource' => $nom];
         }
 
         $this->db->table('ressource')->insertBatch($data);
