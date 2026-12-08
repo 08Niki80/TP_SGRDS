@@ -11,7 +11,7 @@ $routes->get('/', 'Auth::login');
 $routes->get('connecter', 'Auth::login');
 $routes->post('connecter', 'Auth::doLogin');
 
-$routes->get('deconnecter', 'Auth::logout');
+$routes->post('deconnecter', 'Auth::logout');
 
 // Profile
 $routes->get('profil', 'Profil::index');
