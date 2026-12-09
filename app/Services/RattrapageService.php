@@ -89,7 +89,6 @@ class RattrapageService
 
     public function creerRattrapage($idDs, array $post, array $dsInfo, array $students): bool
     {
-        // le lien avec le DS se fait par ds.id_rattrapage (mis à jour après l'insertion)
         $data = [
             'id_semestre'     => $dsInfo['id_semestre'],
             'code_enseignant' => $post['codeEnseignant'],
@@ -106,7 +105,6 @@ class RattrapageService
             return false;
         }
 
-        // rattacher le DS à son rattrapage
         $this->dsModel->majDs($idDs, ['id_rattrapage' => $rattrapageId]);
 
         $this->dsModel->setEtat($idDs, 'PREVU');
