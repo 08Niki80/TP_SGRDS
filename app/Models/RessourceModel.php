@@ -14,7 +14,7 @@ class RessourceModel extends Model
     protected $returnType     = 'array';
     protected $useSoftDeletes = false;
 
-    protected $allowedFields = ['cod_ressource', 'nom_ressource'];
+    protected $allowedFields = ['code_ressource', 'nom_ressource'];
 
     protected bool $allowEmptyInserts = false;
     protected bool $updateOnlyChanged = true;
@@ -45,12 +45,12 @@ class RessourceModel extends Model
 
     public function getAll()
     {
-        return $this->orderBy('cod_ressource', 'ASC')->findAll();
+        return $this->orderBy('code_ressource', 'ASC')->findAll();
     }
 
-    public function getRessource($codRessource)
+    public function getRessource($codeRessource)
     {
-        return $this->find($codRessource);
+        return $this->find($codeRessource);
     }
 
     public function creerRessource($data)
@@ -58,13 +58,13 @@ class RessourceModel extends Model
         return $this->insert($data);
     }
 
-    public function majRessource($codRessource, $data)
+    public function majRessource($codeRessource, $data)
     {
-        return $this->update($codRessource, $data);
+        return $this->update($codeRessource, $data);
     }
 
-    public function supprimerRessource($codRessource)
+    public function supprimerRessource($codeRessource)
     {
-        return $this->delete($codRessource);
+        return $this->delete($codeRessource);
     }
 }

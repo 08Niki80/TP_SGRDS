@@ -21,7 +21,7 @@ class DsModel extends Model
         'type_exam',
         'etat',
         'id_semestre',
-        'cod_ressource',
+        'code_ressource',
         'code_enseignant',
         'id_rattrapage',
     ];
@@ -75,7 +75,7 @@ class DsModel extends Model
 
     public function getByRessource($codRessource)
     {
-        return $this->where('cod_ressource', $codRessource)->orderBy('date_ds', 'DESC')->findAll();
+        return $this->where('code_ressource', $codRessource)->orderBy('date_ds', 'DESC')->findAll();
     }
 
     public function getByRattrapage($idRattrapage)

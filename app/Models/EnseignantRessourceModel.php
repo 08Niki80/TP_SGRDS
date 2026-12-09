@@ -14,7 +14,7 @@ class EnseignantRessourceModel extends Model
     protected $returnType     = 'array';
     protected $useSoftDeletes = false;
 
-    protected $allowedFields = ['code_enseignant', 'cod_ressource'];
+    protected $allowedFields = ['code_enseignant', 'code_ressource'];
 
     protected bool $allowEmptyInserts = false;
     protected bool $updateOnlyChanged = true;
@@ -53,24 +53,24 @@ class EnseignantRessourceModel extends Model
         return $this->where('code_enseignant', $codeEnseignant)->findAll();
     }
 
-    public function getEnseignantsByRessource($codRessource)
+    public function getEnseignantsByRessource($codeRessource)
     {
-        return $this->where('cod_ressource', $codRessource)->findAll();
+        return $this->where('code_ressource', $codeRessource)->findAll();
     }
 
-    public function associer($codeEnseignant, $codRessource)
+    public function associer($codeEnseignant, $codeRessource)
     {
         return $this->insert([
             'code_enseignant' => $codeEnseignant,
-            'cod_ressource'   => $codRessource,
+            'code_ressource'   => $codeRessource,
         ]);
     }
 
-    public function dissocier($codeEnseignant, $codRessource)
+    public function dissocier($codeEnseignant, $codeRessource)
     {
         return $this->where([
             'code_enseignant' => $codeEnseignant,
-            'cod_ressource'   => $codRessource,
+            'code_ressource'   => $codeRessource,
         ])->delete();
     }
 }
