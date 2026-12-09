@@ -47,6 +47,7 @@ $routes->get('ds/valider/(:num)', 'DS::validerRattrapage/$1');
 $routes->get('ds/refuser/(:num)', 'DS::refuserRattrapage/$1');
 $routes->get('ds/modifier/(:num)', 'DS::modifier/$1');
 $routes->post('ds/modifier/(:num)', 'DS::update/$1');
+$routes->post('ds/supprimer/(:num)', 'DS::supprimer/$1');
 $routes->get('ds/getResourcesBySemester', 'DS::getResourcesBySemester');
 $routes->get('ds/getTeachersByResource', 'DS::getTeachersByResource');
 $routes->get('ds/getStudentsBySemester', 'DS::getStudentsBySemester');

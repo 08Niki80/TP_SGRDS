@@ -164,6 +164,23 @@ class DS extends BaseController
 		return redirect()->to('ds/detail/' . $id)->with('success', 'DS modifié avec succès');
 	}
 
+	public function supprimer ($id)
+	{
+		if ($this->authController->estConnecte()) 
+			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
+		
+		if ($this->authController->estDE()) 
+			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
+		
+
+		$resultat = $this->dsService->supprimerDs((int) $id);
+
+		if (!$resultat) 
+			return redirect()->to('ds')->with('error', 'Erreur lors de la suppression du DS');
+
+		return redirect()->to('ds')->with('success', 'DS supprimé avec succès');
+	}
+
 	public function validerRattrapage($id)
 	{
 		if ($this->authController->estConnecte()) {

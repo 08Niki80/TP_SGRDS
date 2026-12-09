@@ -147,6 +147,14 @@ MySGRDS | Visionner DS
 			<a href="<?= base_url('ds/modifier/' . $ds['id_ds']) ?>" class="btn-action btn-validate">
 				<span class="btn-icon">✓</span> Modifier le DS
 			</a>
+
+			<?= form_open('ds/supprimer/' . $ds['id_ds'], [
+				'onsubmit' => "return confirm('Voulez-vous vraiment supprimer ce DS ?')",
+			]) ?>
+			<button type="submit" class="btn-action btn-refuse">
+				Supprimer le DS
+			</button>
+			<?= form_close() ?>
 		</div>
 	<?php endif; ?>
 </div>

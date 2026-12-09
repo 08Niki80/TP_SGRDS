@@ -223,6 +223,15 @@ class DsService
 		return true;
 	}
 
+	public function supprimerDs(int $id) :bool
+	{
+		if (!$this->dsModel->find($id)) 
+			return false;
+		
+
+		return $this->dsModel->supprimerDs($id);	
+	}
+
 	public function refuserRattrapage($id)
 	{
 		$ds = $this->dsModel->find($id);
