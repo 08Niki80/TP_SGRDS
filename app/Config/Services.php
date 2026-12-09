@@ -29,4 +29,22 @@ class Services extends BaseService
      *     return new \CodeIgniter\Example();
      * }
      */
+
+    public static function notification(bool $getShared = true)
+    {
+        if ($getShared) {
+            return static::getSharedInstance('notification');
+        }
+
+        return new \App\Services\NotificationService();
+    }
+
+    public static function ds(bool $getShared = true)
+    {
+        if ($getShared) {
+            return static::getSharedInstance('ds');
+        }
+
+        return new \App\Services\DsService();
+    }
 }

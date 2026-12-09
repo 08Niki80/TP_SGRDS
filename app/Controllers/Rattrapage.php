@@ -24,7 +24,7 @@ class Rattrapage extends BaseController
         $this->authController    = new Auth();
     }
 
-    private function checkAccess(bool $restrictEns = false)
+    private function verifAcces (bool $restrictEns = false)
     {
         if ($this->authController->isConnected()) {
             return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
@@ -39,7 +39,7 @@ class Rattrapage extends BaseController
 
     public function index()
     {
-        if ($redirect = $this->checkAccess()) {
+        if ($redirect = $this->verifAcces()) {
             return $redirect;
         }
 
@@ -60,7 +60,7 @@ class Rattrapage extends BaseController
 
     public function ajout($idDs)
     {
-        if ($redirect = $this->checkAccess(true)) {
+        if ($redirect = $this->verifAcces(true)) {
             return $redirect;
         }
 
@@ -79,7 +79,7 @@ class Rattrapage extends BaseController
 
     public function save($idDs)
     {
-        if ($redirect = $this->checkAccess(true)) {
+        if ($redirect = $this->verifAcces(true)) {
             return $redirect;
         }
 
@@ -116,8 +116,10 @@ class Rattrapage extends BaseController
         $validation->setRules($rules);
         $isValid = $validation->run($post);
 
-        foreach ($post['justify'] as $val) {
-            if (!in_array($val, ['on', 'off'], true)) {
+        foreach ($post['justify'] as $val) 
+        {
+            if (!in_array($val, ['on', 'off'], true)) 
+            {
                 $validation->setError('justify', 'Valeur invalide pour justify');
                 $isValid = false;
                 break;
@@ -144,7 +146,7 @@ class Rattrapage extends BaseController
 
     public function refuser($id)
     {
-        if ($redirect = $this->checkAccess(true)) {
+        if ($redirect = $this->verifAcces(true)) {
             return $redirect;
         }
 
@@ -161,7 +163,7 @@ class Rattrapage extends BaseController
 
     public function detail($id)
     {
-        if ($redirect = $this->checkAccess()) {
+        if ($redirect = $this->verifAcces()) {
             return $redirect;
         }
 
@@ -178,7 +180,7 @@ class Rattrapage extends BaseController
 
     public function modifier($id)
     {
-        if ($redirect = $this->checkAccess(true)) {
+        if ($redirect = $this->verifAcces(true)) {
             return $redirect;
         }
 
@@ -198,7 +200,7 @@ class Rattrapage extends BaseController
 
     public function update($id)
     {
-        if ($redirect = $this->checkAccess(true)) {
+        if ($redirect = $this->verifAcces(true)) {
             return $redirect;
         }
 
