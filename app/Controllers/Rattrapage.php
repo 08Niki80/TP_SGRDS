@@ -3,12 +3,12 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use App\Models\AbsentModel;
+use App\Models\AbsenceModel;
 use App\Models\DsModel;
-use App\Models\TeachersModel;
-use App\Models\StudentsModel;
+use App\Models\EnseignantModel;
+use App\Models\EtudiantModel;
 use App\Models\RattrapageModel;
-use App\Models\SemestersModel;
+use App\Models\SemestreModel;
 use App\Models\RessourceModel;
 use App\Controllers\AuthController;
 
@@ -17,8 +17,8 @@ class Rattrapage extends BaseController
     protected $rattrapageModel;
     protected $dsModel;
     protected $teacherModel;
-    protected $studentModel;
-    protected $semesterModel;
+    protected $EtudiantModel;
+    protected $SemestreModel;
     protected $resourceModel;
     protected $absenceModel;
     protected $authController;
@@ -32,11 +32,11 @@ class Rattrapage extends BaseController
         
         $this->rattrapageModel = new RattrapageModel();
         $this->dsModel = new DsModel();
-        $this->teacherModel = new TeachersModel();
-        $this->studentModel = new StudentsModel();
-        $this->semesterModel = new SemestersModel();
+        $this->teacherModel = new EnseignantModel();
+        $this->EtudiantModel = new EtudiantModel();
+        $this->SemestreModel = new SemestreModel();
         $this->resourceModel = new RessourceModel();
-        $this->absenceModel = new AbsentModel();
+        $this->absenceModel = new AbsenceModel();
         $this->authController = new Auth();
         $this->emailControl = new MailController();
         
@@ -70,7 +70,7 @@ class Rattrapage extends BaseController
         $data['pager'] = $this->rattrapageModel->pager;
         $data['filters'] = $filters;
 
-        $data['semesters'] = $this->semesterModel->getAllSemestersForDropdown();
+        $data['semesters'] = $this->SemestreModel->getAllSemestersForDropdown();
         $data['resources'] = $this->resourceModel->getAllResourcesForDropdown();
         $data['teachers'] = $this->teacherModel->getAllTeachersForDropdown();
 
@@ -111,8 +111,8 @@ class Rattrapage extends BaseController
         $keyword = $this->request->getGet('keyword') ?? '';
 
         $data['keyword'] = $keyword;
-        $data['students'] = $this->studentModel->getPaginatedStudentsByDSiD($idDs, $perPage, $keyword);
-        $data['pager'] = $this->studentModel->pager;
+        $data['students'] = $this->EtudiantModel->getPaginatedStudentsByDSiD($idDs, $perPage, $keyword);
+        $data['pager'] = $this->EtudiantModel->pager;
         $data['types'] = ['MACHINE' => 'Machine', 'ORAL' => 'Oral', 'PAPIER' => 'Papier'];
 
         return view('rattrapage/ajout', $data);
@@ -131,10 +131,10 @@ class Rattrapage extends BaseController
         $request = \Config\Services::request();
         $post = $request->getPost();
 
-        $studentModel = new StudentsModel();
+        $EtudiantModel = new EtudiantModel();
         $perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
         $keyword = $this->request->getGet('keyword') ?? '';
-        $students = $studentModel->getPaginatedStudentsByDSiD($idDs, $perPage, $keyword);
+        $students = $EtudiantModel->getPaginatedStudentsByDSiD($idDs, $perPage, $keyword);
 
         $justifies = $post['justify'] ?? [];
         foreach ($students as $s) {
@@ -259,7 +259,7 @@ class Rattrapage extends BaseController
         $this->rattrapageModel->updateEtat($id, 'REFUSE');
         $rattrapage = $this->rattrapageModel->getRattrapageWithDetails($id);
 
-        $students = $this->studentModel->getPaginatedStudentsByDSiD($rattrapage['id_ds'], 1000, null);
+        $students = $this->EtudiantModel->getPaginatedStudentsByDSiD($rattrapage['id_ds'], 1000, null);
 
         foreach ($students as $student) {
             $this->absenceModel->markForMakeup($rattrapage['id_ds'], $student['id'], 0);
@@ -291,8 +291,8 @@ class Rattrapage extends BaseController
         $keyword = $this->request->getGet('keyword') ?? '';
 
         // Récupérer les étudiants absents du DS associé
-        $data['students'] = $this->studentModel->getPaginatedAbsentStudentsAndRattrapeByDSiD($rattrapage['id_ds'], $perPage, $keyword);
-        $data['pager'] = $this->studentModel->pager;
+        $data['students'] = $this->EtudiantModel->getPaginatedAbsentStudentsAndRattrapeByDSiD($rattrapage['id_ds'], $perPage, $keyword);
+        $data['pager'] = $this->EtudiantModel->pager;
         $data['keyword'] = $keyword;
         $data['rattrapage'] = $rattrapage;
 
@@ -322,8 +322,8 @@ class Rattrapage extends BaseController
         $keyword = $this->request->getGet('keyword') ?? '';
 
         // Récupérer les étudiants absents du DS associé
-        $data['students'] = $this->studentModel->getPaginatedStudentsByDSiD($rattrapage['id_ds'], $perPage, $keyword);
-        $data['pager'] = $this->studentModel->pager;
+        $data['students'] = $this->EtudiantModel->getPaginatedStudentsByDSiD($rattrapage['id_ds'], $perPage, $keyword);
+        $data['pager'] = $this->EtudiantModel->pager;
         $data['keyword'] = $keyword;
         $data['rattrapage'] = $rattrapage;
         $data['types'] = ['MACHINE' => 'Machine', 'ORAL' => 'Oral', 'PAPIER' => 'Papier'];
@@ -394,7 +394,7 @@ class Rattrapage extends BaseController
         $rattrapes = $this->request->getPost('rattrape') ?? [];
         $rattrapage = $this->rattrapageModel->getRattrapageWithDetails($id);
         
-        $students = $this->studentModel->getPaginatedStudentsByDSiD($rattrapage['id_ds'], 1000, null);
+        $students = $this->EtudiantModel->getPaginatedStudentsByDSiD($rattrapage['id_ds'], 1000, null);
         
         foreach ($students as $student) {
             $codeEtudiant = $student['id'];
