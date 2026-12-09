@@ -26,11 +26,11 @@ class Rattrapage extends BaseController
 
     private function verifAcces (bool $restrictEns = false)
     {
-        if ($this->authController->isConnected()) {
+        if ($this->authController->estConnected()) {
             return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
         }
 
-        if ($restrictEns && $this->authController->isENS()) {
+        if ($restrictEns && $this->authController->estENS()) {
             return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
         }
 

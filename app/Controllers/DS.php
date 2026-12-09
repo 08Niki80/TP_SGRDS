@@ -20,7 +20,7 @@ class DS extends BaseController
 
 	public function index()
 	{
-		if ($this->authController->isConnected()) {
+		if ($this->authController->estConnected()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
 
@@ -41,7 +41,7 @@ class DS extends BaseController
 
 	public function detail($id = null)
 	{
-		if ($this->authController->isConnected()) {
+		if ($this->authController->estConnected()) {
 			session()->setTempdata('redirect_after_login', 'ds/detail/' . $id, 300);
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
@@ -63,10 +63,10 @@ class DS extends BaseController
 
 	public function ajout()
 	{
-		if ($this->authController->isConnected()) {
+		if ($this->authController->estConnected()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
-		if ($this->authController->isDE()) {
+		if ($this->authController->estDE()) {
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		}
 
@@ -81,10 +81,10 @@ class DS extends BaseController
 
 	public function save()
 	{
-		if ($this->authController->isConnected()) {
+		if ($this->authController->estConnected()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
-		if ($this->authController->isDE()) {
+		if ($this->authController->estDE()) {
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		}
 
@@ -114,10 +114,10 @@ class DS extends BaseController
 
 	public function modifier($id)
 	{
-		if ($this->authController->isConnected()) {
+		if ($this->authController->estConnected()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
-		if ($this->authController->isDE()) {
+		if ($this->authController->estDE()) {
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		}
 
@@ -134,10 +134,10 @@ class DS extends BaseController
 
 	public function update($id)
 	{
-		if ($this->authController->isConnected()) {
+		if ($this->authController->estConnected()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
-		if ($this->authController->isDE()) {
+		if ($this->authController->estDE()) {
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		}
 
@@ -170,10 +170,10 @@ class DS extends BaseController
 
 	public function validerRattrapage($id)
 	{
-		if ($this->authController->isConnected()) {
+		if ($this->authController->estConnected()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
-		if ($this->authController->isENS()) {
+		if ($this->authController->estENS()) {
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		}
 
@@ -182,10 +182,10 @@ class DS extends BaseController
 
 	public function refuserRattrapage($id)
 	{
-		if ($this->authController->isConnected()) {
+		if ($this->authController->estConnected()) {
 			return redirect()->to('login')->with('error', 'Vous n\'êtes pas connecté.');
 		}
-		if ($this->authController->isENS()) {
+		if ($this->authController->estENS()) {
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		}
 		if (!$id) {
