@@ -2,15 +2,14 @@
 
 namespace App\Controllers;
 
-use App\Services\AuthService;
 
 class Auth extends BaseController
 {
-	protected AuthService $authService;
+	protected $authService;
 
 	public function __construct()
 	{
-		$this->authService = service('authService');
+		$this->authService = service('auth');
 	}
 
 	private function demarrerSession(array $utilisateur): void

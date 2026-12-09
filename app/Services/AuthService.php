@@ -25,7 +25,7 @@ class AuthService
 
 	public function __construct(?MailService $mailService = null, ?EnseignantModel $modeleEnseignant = null)
 	{
-		$this->mailService      = $mailService ?? service('mailService');
+		$this->mailService      = $mailService ?? service('mail');
 		$this->modeleEnseignant = $modeleEnseignant ?? new EnseignantModel();
 	}
 

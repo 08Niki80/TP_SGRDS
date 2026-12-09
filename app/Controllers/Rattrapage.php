@@ -3,11 +3,10 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use App\Services\RattrapageService;
 
 class Rattrapage extends BaseController
 {
-    protected RattrapageService $rattrapageService;
+    protected $rattrapageService;
     protected Auth $authController;
 
     private const TYPES = [
@@ -20,7 +19,7 @@ class Rattrapage extends BaseController
     {
         helper(['form']);
 
-        $this->rattrapageService = new RattrapageService();
+        $this->rattrapageService = service('rattrapage');
         $this->authController    = new Auth();
     }
 
