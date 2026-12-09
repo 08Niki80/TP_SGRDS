@@ -42,7 +42,7 @@ MySGRDS | Modifier Rattrapage
 
             <div class="form-group">
                 <label>Ressource</label>
-                <div class="info-value info-value-long"><?= esc($rattrapage['coderessource']) ?> <?= esc($rattrapage['nomressource']) ?></div>
+                <div class="info-value info-value-long"><?= esc($rattrapage['code_ressource']) ?> <?= esc($rattrapage['nom_ressource']) ?></div>
             </div>
 
             <div class="form-group">

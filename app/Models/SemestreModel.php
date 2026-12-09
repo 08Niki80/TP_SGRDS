@@ -67,4 +67,45 @@ class SemestreModel extends Model
     {
         return $this->delete($idSemestre);
     }
+
+    // -------------------------------------------------------------------
+    //  Méthodes reprises de l'ancien SemestersModel
+    //  (seuls les noms de colonnes ont été adaptés : code -> code_semestre)
+    // -------------------------------------------------------------------
+
+    public function getAllSemesters()
+    {
+        return $this->select('code_semestre')->findAll();
+    }
+
+    /**
+     * Récupère tous les semestres pour un dropdown
+     */
+    public function getAllSemestersForDropdown(): array
+    {
+        $semesters = $this->select('code_semestre')->orderBy('code_semestre', 'ASC')->findAll();
+        $dropdown = [];
+        foreach ($semesters as $semester) {
+            $dropdown[$semester['code_semestre']] = $semester['code_semestre'];
+        }
+        return $dropdown;
+    }
+
+    /**
+     * Récupère tous les codes de semestres pour la validation
+     */
+    public function getAllSemesterCodes(): array
+    {
+        $semesters = $this->select('code_semestre')->findAll();
+        return array_column($semesters, 'code_semestre');
+    }
+
+    /**
+     * Récupère l'ID d'un semestre par son code
+     */
+    public function getIdByCode(string $code): ?int
+    {
+        $semester = $this->where('code_semestre', $code)->first();
+        return $semester ? (int) $semester['id_semestre'] : null;
+    }
 }

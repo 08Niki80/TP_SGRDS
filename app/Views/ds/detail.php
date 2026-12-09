@@ -38,7 +38,7 @@ MySGRDS | Visionner DS
 
             <div class="info-group">
                 <label>Ressource</label>
-                <div class="info-value info-value-long"><?= esc($ds['coderessource']) ?> <?= esc($ds['nomressource']) ?></div>
+                <div class="info-value info-value-long"><?= esc($ds['code_ressource']) ?> <?= esc($ds['nom_ressource']) ?></div>
             </div>
 
             <div class="info-group">

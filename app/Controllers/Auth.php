@@ -23,7 +23,7 @@ class Auth extends BaseController
 
         $session->set([
             'connected' => true,
-            'code'      => $user['code'],
+            'code'      => $user['code_enseignant'],
             'nom'       => $user['nom'],
             'prenom'    => $user['prenom'],
             'email'     => $user['email'],
@@ -108,7 +108,7 @@ class Auth extends BaseController
         // Login par code OU par email
         $user = $model
             ->groupStart()
-                ->where('code', $username)
+                ->where('code_enseignant', $username)
                 ->orWhere('email', $username)
             ->groupEnd()
             ->first();
@@ -163,7 +163,7 @@ class Auth extends BaseController
 
         $user = $model
             ->groupStart()
-                ->where('code', $login)
+                ->where('code_enseignant', $login)
                 ->orWhere('email', $login)
             ->groupEnd()
             ->first();
@@ -177,7 +177,7 @@ class Auth extends BaseController
         $token   = bin2hex(random_bytes(16));
         $expires = Time::now()->addHours(1);
 
-        $model->update($user['code'], [
+        $model->update($user['code_enseignant'], [
             'reset_token'   => $token,
             'reset_expires' => $expires->toDateTimeString(),
         ]);
@@ -271,7 +271,7 @@ class Auth extends BaseController
 
         $newPassword = $this->request->getPost('password');
 
-        $model->update($user['code'], [
+        $model->update($user['code_enseignant'], [
             'password'      => password_hash($newPassword, PASSWORD_DEFAULT),
             'reset_token'   => null,
             'reset_expires' => null,

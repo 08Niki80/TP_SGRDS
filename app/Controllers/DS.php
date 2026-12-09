@@ -33,9 +33,7 @@ class DS extends BaseController
         $this->EtudiantModel = new EtudiantModel();
         $this->absentModel = new AbsenceModel();
         $this->authController = new Auth();
-        $this->emailController = new MailController(); 
-        
-        session()->set('role', $this->teacherModel->getRole());
+        $this->emailController = new MailController();
     }
 
     /**
@@ -202,13 +200,13 @@ class DS extends BaseController
             return redirect()->back()->withInput()->with('error', 'Enseignant invalide');
         }
 
-        $dsId = $this->dsModel->createDs([
+        $dsId = $this->dsModel->creerDs([
             'id_semestre' => $semesterId,
             'date_ds' => $date,
             'duree_minutes' => $dureeMinutes,
             'type_exam' => $type,
-            'coderessource' => $resourceCode,
-            'codeenseignant' => $teacherCode
+            'code_ressource' => $resourceCode,
+            'code_enseignant' => $teacherCode
         ]);
 
         if (!$dsId) {
@@ -334,7 +332,7 @@ class DS extends BaseController
             'type_exam' => $post['type']
         ];
 
-        $success = $this->dsModel->updateDs($id, $dsData);
+        $success = $this->dsModel->majDs($id, $dsData);
 
         if (!$success) {
             return redirect()->back()->withInput()->with('error', 'Erreur lors de la modification du DS');
@@ -448,7 +446,7 @@ class DS extends BaseController
         $result = [];
         foreach ($teachers as $teacher) {
             $result[] = [
-                'code' => $teacher['code'],
+                'code' => $teacher['code_enseignant'],
                 'fullname' => $teacher['prenom'] . ' ' . $teacher['nom']
             ];
         }

@@ -70,7 +70,7 @@ class RattrapageService
                 'idDs'           => $ds['id_ds'],
                 'codeEnseignant' => $ds['enseignant_code'],
                 'semester'       => $ds['semestre_code'],
-                'resource'       => $ds['coderessource'] . ' ' . $ds['nomressource'],
+                'resource'       => $ds['code_ressource'] . ' ' . $ds['nom_ressource'],
                 'teacher'        => $ds['enseignant_complet'],
                 'date'           => $ds['date_ds'],
                 'type'           => $ds['type_exam'],
@@ -89,22 +89,25 @@ class RattrapageService
 
     public function creerRattrapage($idDs, array $post, array $dsInfo, array $students): bool
     {
+        // le lien avec le DS se fait par ds.id_rattrapage (mis à jour après l'insertion)
         $data = [
-            'id_ds'           => (int) $idDs,
-            'code'            => $post['codeEnseignant'],
+            'id_semestre'     => $dsInfo['id_semestre'],
+            'code_enseignant' => $post['codeEnseignant'],
             'date_rattrapage' => $post['date'],
             'duree_minutes'   => $this->dureeEnMinutes($post['duration']),
             'heure_debut'     => $post['hour'],
             'etat'            => 'PREVU',
-            'mail_envoye'     => 0,
             'type_exam'       => $post['type'],
             'salle'           => $post['room'],
         ];
 
-        $rattrapageId = $this->rattrapageModel->insertRattrapage($data);
+        $rattrapageId = $this->rattrapageModel->creerRattrapage($data);
         if (!$rattrapageId) {
             return false;
         }
+
+        // rattacher le DS à son rattrapage
+        $this->dsModel->majDs($idDs, ['id_rattrapage' => $rattrapageId]);
 
         $this->dsModel->setEtat($idDs, 'PREVU');
 
@@ -210,7 +213,7 @@ class RattrapageService
             'type_exam'       => $post['type'],
         ];
 
-        if (!$this->rattrapageModel->updateRattrapage($id, $rattrapageData)) {
+        if (!$this->rattrapageModel->majRattrapage($id, $rattrapageData)) {
             return false;
         }
 
@@ -228,7 +231,7 @@ class RattrapageService
             $message = "<p>Bonjour {$student['prenom']} {$student['nom']},</p>"
                 . "<p>Le rattrapage initialement prévu a été modifié. Voici les nouveaux détails :</p>"
                 . "<p><b>Détails du rattrapage :</b><br>"
-                . "Ressource : {$rattrapage['coderessource']} {$rattrapage['nomressource']}<br>"
+                . "Ressource : {$rattrapage['code_ressource']} {$rattrapage['nom_ressource']}<br>"
                 . "Date : {$post['date']}<br>"
                 . "Heure : {$post['hour']}<br>"
                 . "Durée : {$post['duration']}<br>"

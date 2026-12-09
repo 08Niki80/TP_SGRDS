@@ -80,7 +80,7 @@ MySGRDS | Modification Compte
                 </div>
 
                 <p class="compte-info mt-15">
-                    <span>Identifiant : <?= esc($user['code']); ?></span>
+                    <span>Identifiant : <?= esc($user['code_enseignant']); ?></span>
                 </p>
             </div>
         </div>

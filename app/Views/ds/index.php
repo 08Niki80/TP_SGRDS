@@ -44,8 +44,8 @@ MySGRDS | DS
                 </select>
                 <select name="teacher" class="filter-select">
                     <option value="">Enseignant</option>
-                    <?php foreach ($teachers as $nom => $fullname): ?>
-                        <option value="<?= esc($nom) ?>" <?= ($filters['teacher'] ?? '') === $nom ? 'selected' : '' ?>><?= esc($fullname) ?></option>
+                    <?php foreach ($teachers as $code => $nomComplet): ?>
+                        <option value="<?= esc($code) ?>" <?= ($filters['teacher'] ?? '') === $code ? 'selected' : '' ?>><?= esc($nomComplet) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -79,7 +79,7 @@ MySGRDS | DS
                 <?php if (!empty($dsList)): ?>
                     <?php foreach ($dsList as $ds): ?>
                         <tr onclick="window.location='<?= base_url('ds/detail/' . $ds['id_ds']) ?>'" style="cursor: pointer;">
-                            <td><?= esc($ds['coderessource']) ?></td>
+                            <td><?= esc($ds['code_ressource']) ?></td>
                             <td><?= esc(strtoupper($ds['enseignant_nom']) . ' ' . ucfirst($ds['enseignant_prenom'])) ?></td>
                             <td><?= esc(date('d/m/Y', strtotime($ds['date_ds']))) ?></td>
                             <td><?= esc($ds['duree_formatee']) ?></td>

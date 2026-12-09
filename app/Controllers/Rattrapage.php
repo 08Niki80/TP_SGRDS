@@ -22,8 +22,6 @@ class Rattrapage extends BaseController
 
         $this->rattrapageService = new RattrapageService();
         $this->authController    = new Auth();
-
-        session()->set('role', $this->rattrapageService->getRole());
     }
 
     private function checkAccess(bool $restrictEns = false)
@@ -105,7 +103,7 @@ class Rattrapage extends BaseController
 
         $rules = [
             'semester' => 'required|in_list[' . $dsInfo['semestre_code'] . ']',
-            'resource' => 'required|in_list[' . $dsInfo['coderessource'] . ' ' . $dsInfo['nomressource'] . ']',
+            'resource' => 'required|in_list[' . $dsInfo['code_ressource'] . ' ' . $dsInfo['nom_ressource'] . ']',
             'teacher'  => 'required|in_list[' . $dsInfo['enseignant_complet'] . ']',
             'date'     => 'required|valid_date',
             'hour'     => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
