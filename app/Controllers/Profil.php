@@ -12,7 +12,7 @@ use App\Services\RessourceService;
  */
 class Profil extends BaseController
 {
-	protected $authController;
+	protected $connexion;
 	protected ProfilService $profilService;
 	protected EnseignantService $enseignantService;
 	protected RessourceService $ressourceService;
@@ -21,7 +21,7 @@ class Profil extends BaseController
 	{
 		helper(['form']);
 
-		$this->authController    = new Auth();
+		$this->connexion    = new Connexion();
 		$this->profilService     = service('profil');
 		$this->enseignantService = service('enseignant');
 		$this->ressourceService  = service('ressource');
@@ -33,7 +33,7 @@ class Profil extends BaseController
 
 	private function redirigerSiNonConnecte()
 	{
-		if ($this->authController->estConnecte()) {
+		if ($this->connexion->estConnecte()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
 
@@ -120,7 +120,7 @@ class Profil extends BaseController
 	//  Mot de passe
 	// ------------------------------------------------------------------
 
-	public function change_password()
+	public function changeMotDePasse()
 	{
 		if ($redirection = $this->redirigerSiNonConnecte()) {
 			return $redirection;
@@ -129,7 +129,7 @@ class Profil extends BaseController
 		return view('profil/modifier_mdp');
 	}
 
-	public function save_password()
+	public function saveMotDePasse()
 	{
 		if ($redirection = $this->redirigerSiNonConnecte()) {
 			return $redirection;
@@ -172,7 +172,7 @@ class Profil extends BaseController
 	//  Création d'enseignant 
 	// ------------------------------------------------------------------
 
-	public function create_teacher()
+	public function createEnseignant()
 	{
 		if (! $this->estDirecteur()) {
 			return redirect()->to(site_url('profil'));
@@ -181,7 +181,7 @@ class Profil extends BaseController
 		return view('profil/creer_enseignant');
 	}
 
-	public function store_teacher()
+	public function storeEnseignant()
 	{
 		if (! $this->estDirecteur()) {
 			return redirect()->to(site_url('profil'));
@@ -241,7 +241,7 @@ class Profil extends BaseController
 						->with('message', 'Ressources mises à jour avec succès.');
 	}
 
-	public function getResourcesBySemester()
+	public function getRessourcesParSemestre()
 	{
 		$ressources = $this->ressourceService->obtenirRessourcesParSemestre($this->request->getGet('semester'));
 

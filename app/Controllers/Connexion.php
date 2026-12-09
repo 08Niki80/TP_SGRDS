@@ -2,14 +2,15 @@
 
 namespace App\Controllers;
 
+use App\Services\ConnexionService;
 
-class Auth extends BaseController
+class Connexion extends BaseController
 {
-	protected $authService;
+	protected $connexionService;
 
 	public function __construct()
 	{
-		$this->authService = service('auth');
+		$this->connexionService = service('connexion');
 	}
 
 	private function demarrerSession(array $utilisateur): void
@@ -87,7 +88,7 @@ class Auth extends BaseController
 			]);
 		}
 
-		$utilisateur = $this->authService->authentifier(
+		$utilisateur = $this->connexionService->authentifier(
 			$this->request->getPost('username'),
 			$this->request->getPost('password')
 		);
@@ -134,9 +135,9 @@ class Auth extends BaseController
 			]);
 		}
 
-		$resultat = $this->authService->demanderReinitialisation($identifiant);
+		$resultat = $this->connexionService->demanderReinitialisation($identifiant);
 
-		if ($resultat === AuthService::DEMANDE_ECHEC_ENVOI) {
+		if ($resultat === ConnexionService::DEMANDE_ECHEC_ENVOI) {
 			return view('auth/forgot_password', [
 				'error' => 'Erreur lors de l’envoi de l’email de réinitialisation.',
 			]);
@@ -159,9 +160,9 @@ class Auth extends BaseController
 			return redirect()->to(site_url('connecter'));
 		}
 
-		$statut = $this->authService->verifierJeton($token);
+		$statut = $this->connexionService->verifierJeton($token);
 
-		if ($statut !== AuthService::JETON_VALIDE) {
+		if ($statut !== ConnexionService::JETON_VALIDE) {
 			session()->setFlashdata('error', $this->messageJeton($statut));
 			return redirect()->to(site_url('connecter'));
 		}
@@ -186,9 +187,9 @@ class Auth extends BaseController
 			return redirect()->to(site_url('reinitialiser/' . $token));
 		}
 
-		$statut = $this->authService->reinitialiserMotDePasse($token, $this->request->getPost('password'));
+		$statut = $this->connexionService->reinitialiserMotDePasse($token, $this->request->getPost('password'));
 
-		if ($statut !== AuthService::JETON_VALIDE) {
+		if ($statut !== ConnexionService::JETON_VALIDE) {
 			session()->setFlashdata('error', $this->messageJeton($statut));
 			return redirect()->to(site_url('connecter'));
 		}
@@ -199,7 +200,7 @@ class Auth extends BaseController
 
 	private function messageJeton(string $statut): string
 	{
-		return $statut === AuthService::JETON_EXPIRE
+		return $statut === ConnexionService::JETON_EXPIRE
 			? 'Lien de réinitialisation expiré.'
 			: 'Lien de réinitialisation invalide.';
 	}

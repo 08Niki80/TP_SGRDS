@@ -8,7 +8,7 @@ use CodeIgniter\I18n\Time;
 /**
  * Authentification et réinitialisation du mot de passe.
  */
-class AuthService
+class ConnexionService
 {
 	public const DEMANDE_ENVOYEE     = 'envoyee';
 	public const DEMANDE_INCONNU     = 'inconnu';

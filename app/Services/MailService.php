@@ -5,7 +5,7 @@ namespace App\Services;
 use CodeIgniter\Email\Email;
 
 /**
- * Envoi d'e-mails. Les autres services (ex. AuthService) passent par lui
+ * Envoi d'e-mails. Les autres services (ex. ConnexionService) passent par lui
  */
 class MailService
 {

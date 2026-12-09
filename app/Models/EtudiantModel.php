@@ -78,7 +78,7 @@ class EtudiantModel extends Model
 	/**
 	 * Récupère les étudiants absents pour un DS spécifique
 	 */
-	public function getPaginatedStudentsByDSiD(int $ds_id, int $perPage, ?string $keyword = null)
+	public function getEtudiantsPaginesParDs(int $ds_id, int $perPage, ?string $keyword = null)
 	{
 		$this->select('
 			etudiant.code_etudiant as id,
@@ -117,7 +117,7 @@ class EtudiantModel extends Model
 	/**
 	 * Récupère les étudiants avec leur statut d'absence pour un DS spécifique (tous les étudiants)
 	 */
-	public function getStudentsWithAbsenceForDs(int $idDs, int $perPage, ?string $keyword = null): array
+	public function getEtudiantsAvecAbsencePourDs(int $idDs, int $perPage, ?string $keyword = null): array
 	{
 		$this->select('
 			etudiant.code_etudiant as id,
@@ -153,7 +153,7 @@ class EtudiantModel extends Model
 		return $results;
 	}
 
-	public function getStudentsWithAbsenceForDsBySemester(string $semester_code, int $idDs, int $perPage, ?string $keyword = null): array
+	public function getEtudiantsAvecAbsencePourDsParSemestre(string $semester_code, int $idDs, int $perPage, ?string $keyword = null): array
 	{
 		$this->select('
 			etudiant.code_etudiant as id,
@@ -193,7 +193,7 @@ class EtudiantModel extends Model
 	/**
 	 * Récupère les étudiants par semestre pour le formulaire d'ajout DS
 	 */
-	public function getPaginatedStudentsBySemester(string $semester_code, int $perPage, ?string $keyword = null)
+	public function getEtudiantsPaginesParSemestre(string $semester_code, int $perPage, ?string $keyword = null)
 	{
 		$this->select('
 			etudiant.code_etudiant as id,
@@ -229,7 +229,7 @@ class EtudiantModel extends Model
 	/**
 	 * Récupère uniquement les étudiants absents pour un DS spécifique
 	 */
-	public function getAbsentStudentsForDs(int $idDs, int $perPage, ?string $keyword = null): array
+	public function getAbsentsPourDs(int $idDs, int $perPage, ?string $keyword = null): array
 	{
 		$this->select('
 			etudiant.code_etudiant as id,
@@ -266,7 +266,7 @@ class EtudiantModel extends Model
 	/**
 	 * Récupère les étudiants par semestre pour AJAX
 	 */
-	public function getStudentsBySemesterForAjax(string $semester_code, ?string $keyword = null): array
+	public function getEtudiantsParSemestrePourAjax(string $semester_code, ?string $keyword = null): array
 	{
 		$builder = $this->select('
 			etudiant.code_etudiant as id,
@@ -294,7 +294,7 @@ class EtudiantModel extends Model
 	/**
 	 * Récupère les étudiants absents convoqués au rattrapage d'un DS
 	 */
-	public function getPaginatedAbsentStudentsAndRattrapeByDSiD(int $ds_id, int $perPage, ?string $keyword = null)
+	public function getAbsentsEtRattrapesPaginesParDs(int $ds_id, int $perPage, ?string $keyword = null)
 	{
 		$this->select('
 			etudiant.code_etudiant as id,
@@ -329,7 +329,7 @@ class EtudiantModel extends Model
 		return $results;
 	}
 
-	public function getNameByCode(string $code): ?string
+	public function getNomParCode(string $code): ?string
 	{
 		$student = $this->where('code_etudiant', $code)->first();
 		return $student ? $student['nom'] . ' ' . $student['prenom'] : null;

@@ -64,7 +64,7 @@ class EnseignantModel extends Model
 		return $this->where('email', $email)->first();
 	}
 
-	public function getByResetToken($token)
+	public function getParJetonReinitialisation($token)
 	{
 		return $this->where('reset_token', $token)->first();
 	}
@@ -84,7 +84,7 @@ class EnseignantModel extends Model
 		return $this->delete($codeEnseignant);
 	}
 
-	public function getAllTeachersByResources($resourceId)
+	public function getEnseignantsParRessources($resourceId)
 	{
 		return $this->select('enseignant.code_enseignant, enseignant.nom')
 					->join('ds d', 'd.code_enseignant = enseignant.code_enseignant')
@@ -103,9 +103,9 @@ class EnseignantModel extends Model
 
 	/**
 	 * Récupère tous les professeurs pour un dropdown
-	 * (clé = code, comme getTeachersByResourceForDropdown : deux enseignants peuvent avoir le même nom)
+	 * (clé = code, comme getEnseignantsParRessourcePourListe : deux enseignants peuvent avoir le même nom)
 	 */
-	public function getAllTeachersForDropdown(): array
+	public function getEnseignantsPourListe(): array
 	{
 		$teachers = $this->select('code_enseignant, nom, prenom')->orderBy('nom', 'ASC')->findAll();
 		$dropdown = [];
@@ -118,7 +118,7 @@ class EnseignantModel extends Model
 	/**
 	 * Récupère tous les noms de professeurs pour la validation
 	 */
-	public function getAllTeacherNames(): array
+	public function getNomsEnseignants(): array
 	{
 		$teachers = $this->select('nom')->findAll();
 		return array_column($teachers, 'nom');
@@ -127,7 +127,7 @@ class EnseignantModel extends Model
 	/**
 	 * Récupère le code d'un professeur par son nom
 	 */
-	public function getCodeByName(string $name): ?string
+	public function getCodeParNom(string $name): ?string
 	{
 		$teacher = $this->where('nom', $name)->first();
 		return $teacher ? $teacher['code_enseignant'] : null;
@@ -136,12 +136,12 @@ class EnseignantModel extends Model
 	/**
 	 * Récupère les professeurs par ressource pour un dropdown
 	 */
-	public function getTeachersByResourceForDropdown(string $resourceCode): array
+	public function getEnseignantsParRessourcePourListe(string $resourceCode): array
 	{
-		$teachers = $this->getTeachersByResourceCode($resourceCode);
+		$teachers = $this->getEnseignantsParCodeRessource($resourceCode);
 
 		if (empty($teachers)) {
-			return $this->getAllTeachersForDropdown();
+			return $this->getEnseignantsPourListe();
 		}
 
 		$dropdown = [];
@@ -154,9 +154,9 @@ class EnseignantModel extends Model
 	/**
 	 * Récupère les professeurs par ressource pour AJAX
 	 */
-	public function getTeachersByResourceForAjax(string $resourceCode): array
+	public function getEnseignantsParRessourcePourAjax(string $resourceCode): array
 	{
-		$teachers = $this->getAllTeachersByResources($resourceCode);
+		$teachers = $this->getEnseignantsParRessources($resourceCode);
 
 		if (empty($teachers)) {
 			$teachers = $this->findAll();
@@ -173,13 +173,13 @@ class EnseignantModel extends Model
 		return $result;
 	}
 
-	public function getEmailByCode(string $code): ?string
+	public function getEmailParCode(string $code): ?string
 	{
 		$teacher = $this->where('code_enseignant', $code)->first();
 		return $teacher ? $teacher['email'] : null;
 	}
 
-	public function getTeachersByResourceCode(string $resourceCode): array
+	public function getEnseignantsParCodeRessource(string $resourceCode): array
 	{
 		return $this->select('enseignant.code_enseignant, enseignant.nom, enseignant.prenom')
 					->join('enseignant_ressource er', 'er.code_enseignant = enseignant.code_enseignant')
@@ -187,7 +187,7 @@ class EnseignantModel extends Model
 					->findAll();
 	}
 
-	public function getResourcesByTeacher(string $teacherCode): array
+	public function getRessourcesParEnseignant(string $teacherCode): array
 	{
 		$builder = $this->db->table('enseignant_ressource');
 		$builder->select('ressource.code_ressource, ressource.nom_ressource');
@@ -197,7 +197,7 @@ class EnseignantModel extends Model
 		return $builder->get()->getResultArray();
 	}
 
-	public function addResourceToTeacher(string $teacherCode, string $resourceCode): bool
+	public function addRessourceEnseignant(string $teacherCode, string $resourceCode): bool
 	{
 		return $this->db->table('enseignant_ressource')->insert([
 			'code_enseignant' => $teacherCode,
@@ -205,7 +205,7 @@ class EnseignantModel extends Model
 		]);
 	}
 
-	public function removeResourceFromTeacher(string $teacherCode, string $resourceCode): bool
+	public function removeRessourceEnseignant(string $teacherCode, string $resourceCode): bool
 	{
 		return $this->db->table('enseignant_ressource')
 			->where('code_enseignant', $teacherCode)
@@ -213,7 +213,7 @@ class EnseignantModel extends Model
 			->delete();
 	}
 
-	public function getResourcesByTeacherGroupedBySemester(string $teacherCode): array
+	public function getRessourcesParEnseignantGroupeesParSemestre(string $teacherCode): array
 	{
 		$builder = $this->db->table('enseignant_ressource er');
 		$builder->select('semestre.code_semestre as semestre_code, ressource.code_ressource, ressource.nom_ressource');
@@ -234,7 +234,7 @@ class EnseignantModel extends Model
 		return $grouped;
 	}
 
-	public function getAllTeacherCodes(): array
+	public function getCodesEnseignants(): array
 	{
 		$teachers = $this->select('code_enseignant')->findAll();
 		return array_column($teachers, 'code_enseignant');

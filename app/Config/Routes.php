@@ -6,12 +6,12 @@ use CodeIgniter\Router\RouteCollection;
 /**
  * @var RouteCollection $routes
  */
-// Auth
-$routes->get('/', 'Auth::connexion');
-$routes->get('connecter', 'Auth::connexion');
-$routes->post('connecter', 'Auth::traiterConnexion');
+// Connexion
+$routes->get('/', 'Connexion::connexion');
+$routes->get('connecter', 'Connexion::connexion');
+$routes->post('connecter', 'Connexion::traiterConnexion');
 
-$routes->post('deconnecter', 'Auth::deconnecter');
+$routes->post('deconnecter', 'Connexion::deconnecter');
 
 // Profile
 $routes->get('profil', 'Profil::index');
@@ -20,23 +20,23 @@ $routes->post('profil', 'Profil::update');
 $routes->get('profil/modifier', 'Profil::edit');
 $routes->post('profil/mettre-a-jour', 'Profil::update');
 
-$routes->get('profil/modifier-mot-de-passe', 'Profil::change_password');
-$routes->post('profil/sauvegarder', 'Profil::save_password');
+$routes->get('profil/modifier-mot-de-passe', 'Profil::changeMotDePasse');
+$routes->post('profil/sauvegarder', 'Profil::saveMotDePasse');
 
-$routes->get('profil/creer-enseignant', 'Profil::create_teacher');
-$routes->post('profil/sauvegarder-enseignant', 'Profil::store_teacher');
+$routes->get('profil/creer-enseignant', 'Profil::createEnseignant');
+$routes->post('profil/sauvegarder-enseignant', 'Profil::storeEnseignant');
 
 $routes->get('profil/gestion-ressources', 'Profil::gestionRessources');
 $routes->post('profil/update-ressources', 'Profil::updateRessources');
-$routes->get('profil/getResourcesBySemester', 'Profil::getResourcesBySemester');
+$routes->get('profil/getResourcesBySemester', 'Profil::getRessourcesParSemestre');
 
 
 // Mot de passe oublié
-$routes->get('mot-de-passe-oublie', 'Auth::MotDePasseOublie');
-$routes->post('mot-de-passe-oublie', 'Auth::traiterMotDePasseOublie');
+$routes->get('mot-de-passe-oublie', 'Connexion::MotDePasseOublie');
+$routes->post('mot-de-passe-oublie', 'Connexion::traiterMotDePasseOublie');
 
-$routes->get('reinitialiser/(:segment)', 'Auth::Reinitialisation/$1');
-$routes->post('reinitialiser/(:segment)', 'Auth::traiterReinitialisation/$1');
+$routes->get('reinitialiser/(:segment)', 'Connexion::Reinitialisation/$1');
+$routes->post('reinitialiser/(:segment)', 'Connexion::traiterReinitialisation/$1');
 
 // DS
 $routes->get('ds', 'DS::index');
@@ -48,9 +48,9 @@ $routes->get('ds/refuser/(:num)', 'DS::refuserRattrapage/$1');
 $routes->get('ds/modifier/(:num)', 'DS::modifier/$1');
 $routes->post('ds/modifier/(:num)', 'DS::update/$1');
 $routes->post('ds/supprimer/(:num)', 'DS::supprimer/$1');
-$routes->get('ds/getResourcesBySemester', 'DS::getResourcesBySemester');
-$routes->get('ds/getTeachersByResource', 'DS::getTeachersByResource');
-$routes->get('ds/getStudentsBySemester', 'DS::getStudentsBySemester');
+$routes->get('ds/getResourcesBySemester', 'DS::getRessourcesParSemestre');
+$routes->get('ds/getTeachersByResource', 'DS::getEnseignantsParRessource');
+$routes->get('ds/getStudentsBySemester', 'DS::getEtudiantsParSemestre');
 
 
 // Rattrapage
