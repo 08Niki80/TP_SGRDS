@@ -61,7 +61,7 @@ MySGRDS | Page Compte
                     <span><?= esc($user['email'] ?? 'email@test.com'); ?></span>
                 </p>
                 <p class="compte-info">
-                    <span><?= esc($user['code'] ?? 'ID12345'); ?></span>
+                    <span><?= esc($user['code_enseignant'] ?? 'ID12345'); ?></span>
                 </p>
             </div>
         </div>

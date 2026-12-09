@@ -49,8 +49,8 @@ MySGRDS | Rattrapage
                 
                 <select name="teacher" class="filter-select">
                     <option value="">Enseignant</option>
-                    <?php foreach ($teachers as $nom => $fullname): ?>
-                        <option value="<?= esc($nom) ?>" <?= ($filters['teacher'] ?? '') === $nom ? 'selected' : '' ?>><?= esc($fullname) ?></option>
+                    <?php foreach ($teachers as $code => $nomComplet): ?>
+                        <option value="<?= esc($code) ?>" <?= ($filters['teacher'] ?? '') === $code ? 'selected' : '' ?>><?= esc($nomComplet) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -89,7 +89,7 @@ MySGRDS | Rattrapage
                 <?php if (!empty($rattrapagesList)): ?>
                     <?php foreach ($rattrapagesList as $rattrapage): ?>
                         <tr onclick="window.location='<?= base_url('rattrapage/detail/' . $rattrapage['id_rattrapage']) ?>'" style="cursor: pointer;">
-                            <td><?= esc($rattrapage['coderessource']) ?></td>
+                            <td><?= esc($rattrapage['code_ressource']) ?></td>
                             <td><?= esc(strtoupper($rattrapage['enseignant_nom']) . ' ' . ucfirst($rattrapage['enseignant_prenom'])) ?></td>
                             <td><?= esc(date('d/m/Y', strtotime($rattrapage['date_ds']))) ?></td>
                             <td><?= esc(date('d/m/Y', strtotime($rattrapage['date_rattrapage']))) ?></td>

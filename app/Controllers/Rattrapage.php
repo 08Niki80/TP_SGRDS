@@ -39,8 +39,6 @@ class Rattrapage extends BaseController
         $this->absenceModel = new AbsenceModel();
         $this->authController = new Auth();
         $this->emailControl = new MailController();
-        
-        session()->set('role', $this->teacherModel->getRole());
     }
 
     /**
@@ -100,7 +98,7 @@ class Rattrapage extends BaseController
             'idDs' => $dataArray['id_ds'],
             'codeEnseignant' => $dataArray['enseignant_code'], 
             'semester' => $dataArray['semestre_code'], 
-            'resource' => $dataArray['coderessource'] . ' ' . $dataArray['nomressource'], 
+            'resource' => $dataArray['code_ressource'] . ' ' . $dataArray['nom_ressource'], 
             'teacher' => $dataArray['enseignant_complet'], 
             'date' => $dataArray['date_ds'], 
             'type' => $dataArray['type_exam'], 
@@ -148,7 +146,7 @@ class Rattrapage extends BaseController
         $dsInformation = $this->dsModel->getDsWithDetails($idDs);
 
         $semesterCode = $dsInformation['semestre_code'];
-        $resourceCode = $dsInformation['coderessource'] . ' ' . $dsInformation['nomressource'];
+        $resourceCode = $dsInformation['code_ressource'] . ' ' . $dsInformation['nom_ressource'];
         $teacherName = $dsInformation['enseignant_complet'];
 
         $rules = [
@@ -191,14 +189,14 @@ class Rattrapage extends BaseController
 
         $duration = substr($informations['duration'], 0, 2) * 60 + substr($informations['duration'], 3, 2);
 
+        // le lien avec le DS se fait par ds.id_rattrapage (mis à jour après l'insertion)
         $data = [
-            'id_ds' => (int) $idDs,
-            'code' => $informations['codeEnseignant'],
+            'id_semestre' => $dsInformation['id_semestre'],
+            'code_enseignant' => $informations['codeEnseignant'],
             'date_rattrapage' => $informations['date'],
             'duree_minutes' => $duration,
             'heure_debut' => $informations['hour'],
             'etat' => 'PREVU',
-            'mail_envoye' => 0,
             'type_exam' => $informations['type'],
             'salle' => $informations['room']
         ];
@@ -227,11 +225,14 @@ class Rattrapage extends BaseController
         $dsModel = new DsModel();
         $dsModel->setEtat($idDs, 'PREVU');
 
-        $rattrapageId = $rattrapageModel->insertRattrapage($data);
+        $rattrapageId = $rattrapageModel->creerRattrapage($data);
 
         if (!$rattrapageId) {
             return redirect()->back()->withInput()->with('error', 'Erreur lors de la création du rattrapage');
         }
+
+        // rattacher le DS à son rattrapage
+        $dsModel->majDs($idDs, ['id_rattrapage' => $rattrapageId]);
 
         return redirect()->to('rattrapage')->with('success', 'Rattrapage ajouté avec succès');
     
@@ -385,7 +386,7 @@ class Rattrapage extends BaseController
             'type_exam' => $post['type']
         ];
 
-        $success = $this->rattrapageModel->updateRattrapage($id, $rattrapageData);
+        $success = $this->rattrapageModel->majRattrapage($id, $rattrapageData);
 
         if (!$success) {
             return redirect()->back()->withInput()->with('error', 'Erreur lors de la modification du rattrapage');
@@ -404,7 +405,7 @@ class Rattrapage extends BaseController
                 "<p>Bonjour " . $student['prenom'] . " " . $student['nom'] . ",</p>"
                 . "<p>Le rattrapage initialement prévu a été modifié. Voici les nouveaux détails :</p>"
                 . "<p><b>Détails du rattrapage :</b><br>"
-                . "Ressource : " . $rattrapage['coderessource'] . ' ' . $rattrapage['nomressource'] . "<br>"
+                . "Ressource : " . $rattrapage['code_ressource'] . ' ' . $rattrapage['nom_ressource'] . "<br>"
                 . "Date : " . $post['date'] . "<br>"
                 . "Heure : " . $post['hour'] . "<br>"
                 . "Durée : " . $post['duration'] . "<br>"

@@ -77,7 +77,7 @@ class Profil extends BaseController
         $rules = [
             'nom'   => 'required|max_length[100]',
             'prenom'=> 'required|max_length[100]',
-            'email' => "required|valid_email|is_unique[enseignant.email,code,{$code}]|max_length[255]",
+            'email' => "required|valid_email|is_unique[enseignant.email,code_enseignant,{$code}]|max_length[255]",
         ];
         
         $file = $this->request->getFile('photo');
@@ -222,7 +222,7 @@ class Profil extends BaseController
             'nom'      => 'required|min_length[2]|max_length[50]',
             'prenom'   => 'required|min_length[2]|max_length[50]',
             'email'    => 'required|valid_email|is_unique[enseignant.email]',
-            'username' => 'required|min_length[3]|is_unique[enseignant.code]',
+            'username' => 'required|min_length[3]|is_unique[enseignant.code_enseignant]',
         ];
 
         if (! $this->validate($rules)) {
@@ -235,7 +235,7 @@ class Profil extends BaseController
 
         // Préparation des données
         $data = [
-            'code'     => $this->request->getPost('username'),
+            'code_enseignant' => $this->request->getPost('username'),
             'nom'      => $this->request->getPost('nom'),
             'prenom'   => $this->request->getPost('prenom'),
             'email'    => $this->request->getPost('email'),
@@ -258,7 +258,7 @@ class Profil extends BaseController
 
         // Récupérer les ressources associées à l'enseignant (toutes, pas seulement d'un semestre)
         $teacherResourcesRaw = $EnseignantModel->getResourcesByTeacher($teacherCode);
-        $teacherResources = array_column($teacherResourcesRaw, 'coderessource');
+        $teacherResources = array_column($teacherResourcesRaw, 'code_ressource');
 
         // Envoi des ressources cochées au frontend pour gestion JS  
         return view('profil/gestion_ressources', [
@@ -276,7 +276,7 @@ class Profil extends BaseController
         $selectedResources = $this->request->getPost('resources') ?? [];
         
         // Supprimer anciennes associations
-        $db->table('enseignant_ressource')->where('codeenseignant', $teacherCode)->delete();
+        $db->table('enseignant_ressource')->where('code_enseignant', $teacherCode)->delete();
         
         // Ajouter nouvelles associations sélectionnées
         foreach ($selectedResources as $resCode) {
