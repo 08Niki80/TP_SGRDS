@@ -22,9 +22,9 @@ class Profil extends BaseController
 		helper(['form']);
 
 		$this->authController    = new Auth();
-		$this->profilService     = new ProfilService();
-		$this->enseignantService = new EnseignantService();
-		$this->ressourceService  = new RessourceService();
+		$this->profilService     = service('profilService');
+		$this->enseignantService = service('enseignantService');
+		$this->ressourceService  = service('ressourceService');
 	}
 
 	// ------------------------------------------------------------------
