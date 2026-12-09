@@ -1,10 +1,10 @@
 <?php
-use App\Models\TeachersModel;
+use App\Models\EnseignantModel;
 $session = session();
 $userFirstName = '';
 $userName = '';
 if ($session->get('connected')) {
-    $model = new TeachersModel();
+    $model = new EnseignantModel();
     $user = $model->find($session->get('code'));
     if ($user) {
         $userFirstName = esc($user['prenom']);
@@ -68,7 +68,7 @@ if ($session->get('connected')) {
                     <?php
                     $photoUrl = session()->get('photo');
                     if (empty($photoUrl) && session()->get('connected')) {
-                        $model = new \App\Models\TeachersModel();
+                        $model = new \App\Models\EnseignantModel();
                         $user = $model->find(session()->get('code'));
                         if (!empty($user['photo'])) {
                             $photoUrl = $user['photo'];

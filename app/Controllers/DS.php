@@ -3,21 +3,21 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use App\Models\StudentsModel;
-use App\Models\SemestersModel;
+use App\Models\EtudiantModel;
+use App\Models\SemestreModel;
 use App\Models\RessourceModel;
-use App\Models\TeachersModel;
+use App\Models\EnseignantModel;
 use App\Models\DsModel;
-use App\Models\AbsentModel;
+use App\Models\AbsenceModel;
 use App\Controllers\Auth;
 
 class DS extends BaseController
 {
     protected $dsModel;
-    protected $semesterModel;
+    protected $SemestreModel;
     protected $resourceModel;
     protected $teacherModel;
-    protected $studentModel;
+    protected $EtudiantModel;
     protected $absentModel;
     protected $authController;
     protected $emailController;
@@ -27,11 +27,11 @@ class DS extends BaseController
         helper(['form']);
         
         $this->dsModel = new DsModel();
-        $this->semesterModel = new SemestersModel();
+        $this->SemestreModel = new SemestreModel();
         $this->resourceModel = new RessourceModel();
-        $this->teacherModel = new TeachersModel();
-        $this->studentModel = new StudentsModel();
-        $this->absentModel = new AbsentModel();
+        $this->teacherModel = new EnseignantModel();
+        $this->EtudiantModel = new EtudiantModel();
+        $this->absentModel = new AbsenceModel();
         $this->authController = new Auth();
         $this->emailController = new MailController(); 
         
@@ -63,7 +63,7 @@ class DS extends BaseController
         $data['pager'] = $this->dsModel->pager;
         $data['filters'] = $filters;
 
-        $data['semesters'] = $this->semesterModel->getAllSemestersForDropdown();
+        $data['semesters'] = $this->SemestreModel->getAllSemestersForDropdown();
         $data['resources'] = $this->resourceModel->getAllResourcesForDropdown();
         $data['teachers'] = $this->teacherModel->getAllTeachersForDropdown();
 
@@ -93,8 +93,8 @@ class DS extends BaseController
             return redirect()->to('ds')->with('error', 'DS non trouvé');
         }
 
-        $data['students'] = $this->studentModel->getAbsentStudentsForDs($id, $perPage, $keyword);
-        $data['pager'] = $this->studentModel->pager;
+        $data['students'] = $this->EtudiantModel->getAbsentStudentsForDs($id, $perPage, $keyword);
+        $data['pager'] = $this->EtudiantModel->pager;
         $data['keyword'] = $keyword;
         $data['ds'] = $ds;
 
@@ -120,10 +120,10 @@ class DS extends BaseController
 
         $data['keyword'] = $keyword;
 
-        $data['students'] = $this->studentModel->getPaginatedStudentsBySemester($semester, $perPage, $keyword);
-        $data['pager'] = $this->studentModel->pager;
+        $data['students'] = $this->EtudiantModel->getPaginatedStudentsBySemester($semester, $perPage, $keyword);
+        $data['pager'] = $this->EtudiantModel->pager;
 
-        $data['semesters'] = $this->semesterModel->getAllSemestersForDropdown();
+        $data['semesters'] = $this->SemestreModel->getAllSemestersForDropdown();
         $selectedSemester = array_key_first($data['semesters']) ?? '';
 
         $resourcesRaw = $this->resourceModel->getResourcesBySemesterForDropdown($selectedSemester);
@@ -163,7 +163,7 @@ class DS extends BaseController
             return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
         }
 
-        $validSemesters = $this->semesterModel->getAllSemesterCodes();
+        $validSemesters = $this->SemestreModel->getAllSemesterCodes();
         $validResources = $this->resourceModel->getAllResourceCodes();
         $validTeachers = $this->teacherModel->getAllTeacherCodes(); // récupère les codes, pas les noms
         $validTypes = ['MACHINE', 'PAPIER', 'ORAL'];
@@ -191,7 +191,7 @@ class DS extends BaseController
         list($heures, $minutes) = explode(':', $duration);
         $dureeMinutes = ($heures * 60) + $minutes;
 
-        $semesterId = $this->semesterModel->getIdByCode($semesterCode);
+        $semesterId = $this->SemestreModel->getIdByCode($semesterCode);
 
         if (!$semesterId) {
             return redirect()->back()->withInput()->with('error', 'Semestre invalide');
@@ -234,7 +234,7 @@ class DS extends BaseController
             . "<p>Les participants aux rattrapages sont :</p><br>";
 
         foreach ($absents as $studentCode => $value) {
-            $message .= "<p> - " . $this->studentModel->getNameByCode($studentCode) . "</p><br>";
+            $message .= "<p> - " . $this->EtudiantModel->getNameByCode($studentCode) . "</p><br>";
         }
         $message .= "<p>Cordialement,<br>L'équipe MYSGRDS.</p>";
 
@@ -271,8 +271,8 @@ class DS extends BaseController
         $keyword = $this->request->getGet('keyword') ?? '';
 
         // Récupérer tous les étudiants du semestre avec leur statut d'absence pour ce DS
-        $data['students'] = $this->studentModel->getStudentsWithAbsenceForDsBySemester($ds['semestre_code'],$id, $perPage, $keyword);
-        $data['pager'] = $this->studentModel->pager;
+        $data['students'] = $this->EtudiantModel->getStudentsWithAbsenceForDsBySemester($ds['semestre_code'],$id, $perPage, $keyword);
+        $data['pager'] = $this->EtudiantModel->pager;
         $data['keyword'] = $keyword;
         $data['ds'] = $ds;
         $data['types'] = ['MACHINE' => 'Machine', 'ORAL' => 'Oral', 'PAPIER' => 'Papier'];
@@ -312,8 +312,8 @@ class DS extends BaseController
             $perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
             $keyword = $this->request->getGet('keyword') ?? '';
 
-            $data['students'] = $this->studentModel->getStudentsWithAbsenceForDs($id, $perPage, $keyword);
-            $data['pager'] = $this->studentModel->pager;
+            $data['students'] = $this->EtudiantModel->getStudentsWithAbsenceForDs($id, $perPage, $keyword);
+            $data['pager'] = $this->EtudiantModel->pager;
             $data['keyword'] = $keyword;
             $data['ds'] = $dsDetails;
             $data['types'] = ['MACHINE' => 'Machine', 'ORAL' => 'Oral', 'PAPIER' => 'Papier'];
@@ -366,7 +366,7 @@ class DS extends BaseController
             . "Lien vers le DS : <a href=\"" . base_url('ds/detail/' . $id) . "\">Cliquez ici</a></p><br>"
             . "<p>Les participants aux rattrapages sont :</p><br>";
         foreach ($absents as $studentCode => $value) {
-            $message .= "<p> - " . $this->studentModel->getNameByCode($studentCode) . "</p><br>";
+            $message .= "<p> - " . $this->EtudiantModel->getNameByCode($studentCode) . "</p><br>";
         }
         $message .= "<p>Cordialement,<br>L'équipe MYSGRDS.</p>";
 
@@ -462,7 +462,7 @@ class DS extends BaseController
     {
         $semester = $this->request->getGet('semester');
         $keyword = $this->request->getGet('keyword') ?? '';
-        $students = $this->studentModel->getStudentsBySemesterForAjax($semester, $keyword);
+        $students = $this->EtudiantModel->getStudentsBySemesterForAjax($semester, $keyword);
         return $this->response->setJSON($students);
     }
 }

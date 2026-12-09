@@ -3,7 +3,7 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use App\Models\TeachersModel;
+use App\Models\EnseignantModel;
 use App\Models\RessourceModel;
 use App\Controllers\AuthController;
 class Profil extends BaseController
@@ -25,7 +25,7 @@ class Profil extends BaseController
 
         $session = session();
         $code  = $session->get('code');
-        $model = new TeachersModel();
+        $model = new EnseignantModel();
 
         $user = $model->find($code);
 
@@ -48,7 +48,7 @@ class Profil extends BaseController
         }
 
         $code  = $session->get('code');
-        $model = new TeachersModel();
+        $model = new EnseignantModel();
 
         $user = $model->find($code);
 
@@ -71,7 +71,7 @@ class Profil extends BaseController
         }
 
         $code  = $session->get('code');
-        $model = new TeachersModel();
+        $model = new EnseignantModel();
         $user  = $model->find($code);
         
         $rules = [
@@ -169,7 +169,7 @@ class Profil extends BaseController
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $model = new TeachersModel();
+        $model = new EnseignantModel();
         $code  = $session->get('code');
         $user  = $model->find($code);
 
@@ -231,7 +231,7 @@ class Profil extends BaseController
             ]);
         }
 
-        $model = new TeachersModel();
+        $model = new EnseignantModel();
 
         // Préparation des données
         $data = [
@@ -253,11 +253,11 @@ class Profil extends BaseController
         $session = session();
         $teacherCode = $session->get('code');
 
-        $teachersModel = new TeachersModel();
+        $EnseignantModel = new EnseignantModel();
         $ressourceModel = new RessourceModel();
 
         // Récupérer les ressources associées à l'enseignant (toutes, pas seulement d'un semestre)
-        $teacherResourcesRaw = $teachersModel->getResourcesByTeacher($teacherCode);
+        $teacherResourcesRaw = $EnseignantModel->getResourcesByTeacher($teacherCode);
         $teacherResources = array_column($teacherResourcesRaw, 'coderessource');
 
         // Envoi des ressources cochées au frontend pour gestion JS  
@@ -270,7 +270,7 @@ class Profil extends BaseController
     {
         $session = session();
         $teacherCode = $session->get('code');
-        $teachersModel = new TeachersModel();
+        $EnseignantModel = new EnseignantModel();
         $db = db_connect();
         
         $selectedResources = $this->request->getPost('resources') ?? [];
@@ -280,7 +280,7 @@ class Profil extends BaseController
         
         // Ajouter nouvelles associations sélectionnées
         foreach ($selectedResources as $resCode) {
-            $teachersModel->addResourceToTeacher($teacherCode, $resCode);
+            $EnseignantModel->addResourceToTeacher($teacherCode, $resCode);
         }
         
         return redirect()->to(site_url('profil/gestion-ressources'))->with('message', 'Ressources mises à jour avec succès.');
