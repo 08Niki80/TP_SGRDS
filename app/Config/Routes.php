@@ -7,11 +7,11 @@ use CodeIgniter\Router\RouteCollection;
  * @var RouteCollection $routes
  */
 // Auth
-$routes->get('/', 'Auth::login');
-$routes->get('connecter', 'Auth::login');
-$routes->post('connecter', 'Auth::doLogin');
+$routes->get('/', 'Auth::connexion');
+$routes->get('connecter', 'Auth::connexion');
+$routes->post('connecter', 'Auth::traiterConnexion');
 
-$routes->post('deconnecter', 'Auth::logout');
+$routes->post('deconnecter', 'Auth::deconnecter');
 
 // Profile
 $routes->get('profil', 'Profil::index');
@@ -32,11 +32,11 @@ $routes->get('profil/getResourcesBySemester', 'Profil::getResourcesBySemester');
 
 
 // Mot de passe oublié
-$routes->get('mot-de-passe-oublie', 'Auth::forgotPassword');
-$routes->post('mot-de-passe-oublie', 'Auth::doForgotPassword');
+$routes->get('mot-de-passe-oublie', 'Auth::MotDePasseOublie');
+$routes->post('mot-de-passe-oublie', 'Auth::traiterMotDePasseOublie');
 
-$routes->get('reinitialiser/(:segment)', 'Auth::resetPassword/$1');
-$routes->post('reinitialiser/(:segment)', 'Auth::doResetPassword/$1');
+$routes->get('reinitialiser/(:segment)', 'Auth::Reinitialisation/$1');
+$routes->post('reinitialiser/(:segment)', 'Auth::traiterReinitialisation/$1');
 
 // DS
 $routes->get('ds', 'DS::index');

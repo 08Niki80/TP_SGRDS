@@ -29,4 +29,76 @@ class Services extends BaseService
      *     return new \CodeIgniter\Example();
      * }
      */
+
+    public static function notification(bool $getShared = true)
+    {
+        if ($getShared) {
+            return static::getSharedInstance('notification');
+        }
+
+        return new \App\Services\NotificationService();
+    }
+
+    public static function ds(bool $getShared = true)
+    {
+        if ($getShared) {
+            return static::getSharedInstance('ds');
+        }
+
+        return new \App\Services\DsService();
+    }
+
+    public static function enseignant(bool $getShared = true)
+    {
+        if ($getShared) {
+            return static::getSharedInstance('enseignant');
+        }
+
+        return new \App\Services\EnseignantService();
+    }
+
+    public static function mail(bool $getShared = true)
+    {
+        if ($getShared) {
+            return static::getSharedInstance('mail');
+        }
+
+        return new \App\Services\MailService();
+    }
+
+    public static function auth(bool $getShared = true)
+    {
+        if ($getShared) {
+            return static::getSharedInstance('auth');
+        }
+
+        return new \App\Services\AuthService();
+    }
+
+    public static function profil(bool $getShared = true)
+    {
+        if ($getShared) {
+            return static::getSharedInstance('profil');
+        }
+
+        return new \App\Services\ProfilService();
+    }
+
+    public static function rattrapage(bool $getShared = true)
+    {
+        if ($getShared) {
+            return static::getSharedInstance('rattrapage');
+        }
+
+        return new \App\Services\RattrapageService();
+    }
+
+    public static function ressource(bool $getShared = true)
+    {
+        if ($getShared) {
+            return static::getSharedInstance('ressource');
+        }
+
+        return new \App\Services\RessourceService();
+    }
 }

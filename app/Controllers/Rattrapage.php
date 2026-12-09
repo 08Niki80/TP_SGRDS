@@ -3,11 +3,10 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use App\Services\RattrapageService;
 
 class Rattrapage extends BaseController
 {
-    protected RattrapageService $rattrapageService;
+    protected $rattrapageService;
     protected Auth $authController;
 
     private const TYPES = [
@@ -20,17 +19,17 @@ class Rattrapage extends BaseController
     {
         helper(['form']);
 
-        $this->rattrapageService = new RattrapageService();
+        $this->rattrapageService = service('rattrapage');
         $this->authController    = new Auth();
     }
 
-    private function checkAccess(bool $restrictEns = false)
+    private function verifAcces (bool $restrictEns = false)
     {
-        if ($this->authController->isConnected()) {
+        if ($this->authController->estConnecte()) {
             return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
         }
 
-        if ($restrictEns && $this->authController->isENS()) {
+        if ($restrictEns && $this->authController->estENS()) {
             return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
         }
 
@@ -39,7 +38,7 @@ class Rattrapage extends BaseController
 
     public function index()
     {
-        if ($redirect = $this->checkAccess()) {
+        if ($redirect = $this->verifAcces()) {
             return $redirect;
         }
 
@@ -60,7 +59,7 @@ class Rattrapage extends BaseController
 
     public function ajout($idDs)
     {
-        if ($redirect = $this->checkAccess(true)) {
+        if ($redirect = $this->verifAcces(true)) {
             return $redirect;
         }
 
@@ -79,7 +78,7 @@ class Rattrapage extends BaseController
 
     public function save($idDs)
     {
-        if ($redirect = $this->checkAccess(true)) {
+        if ($redirect = $this->verifAcces(true)) {
             return $redirect;
         }
 
@@ -116,8 +115,10 @@ class Rattrapage extends BaseController
         $validation->setRules($rules);
         $isValid = $validation->run($post);
 
-        foreach ($post['justify'] as $val) {
-            if (!in_array($val, ['on', 'off'], true)) {
+        foreach ($post['justify'] as $val) 
+        {
+            if (!in_array($val, ['on', 'off'], true)) 
+            {
                 $validation->setError('justify', 'Valeur invalide pour justify');
                 $isValid = false;
                 break;
@@ -144,7 +145,7 @@ class Rattrapage extends BaseController
 
     public function refuser($id)
     {
-        if ($redirect = $this->checkAccess(true)) {
+        if ($redirect = $this->verifAcces(true)) {
             return $redirect;
         }
 
@@ -161,7 +162,7 @@ class Rattrapage extends BaseController
 
     public function detail($id)
     {
-        if ($redirect = $this->checkAccess()) {
+        if ($redirect = $this->verifAcces()) {
             return $redirect;
         }
 
@@ -178,7 +179,7 @@ class Rattrapage extends BaseController
 
     public function modifier($id)
     {
-        if ($redirect = $this->checkAccess(true)) {
+        if ($redirect = $this->verifAcces(true)) {
             return $redirect;
         }
 
@@ -198,7 +199,7 @@ class Rattrapage extends BaseController
 
     public function update($id)
     {
-        if ($redirect = $this->checkAccess(true)) {
+        if ($redirect = $this->verifAcces(true)) {
             return $redirect;
         }
 

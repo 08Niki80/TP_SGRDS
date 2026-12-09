@@ -22,9 +22,9 @@ class Profil extends BaseController
 		helper(['form']);
 
 		$this->authController    = new Auth();
-		$this->profilService     = new ProfilService();
-		$this->enseignantService = new EnseignantService();
-		$this->ressourceService  = new RessourceService();
+		$this->profilService     = service('profil');
+		$this->enseignantService = service('enseignant');
+		$this->ressourceService  = service('ressource');
 	}
 
 	// ------------------------------------------------------------------
@@ -33,7 +33,7 @@ class Profil extends BaseController
 
 	private function redirigerSiNonConnecte()
 	{
-		if ($this->authController->isConnected()) {
+		if ($this->authController->estConnecte()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
 
