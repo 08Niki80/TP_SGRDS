@@ -128,7 +128,7 @@ class AbsenceModel extends Model
 	/**
 	 * Compte les absences pour un DS
 	 */
-	public function countAbsencesByDs(int $idDs): int
+	public function countAbsencesParDs(int $idDs): int
 	{
 		return $this->where('id_ds', $idDs)->countAllResults();
 	}
@@ -136,7 +136,7 @@ class AbsenceModel extends Model
 	/**
 	 * Compte les absences justifiées pour un DS
 	 */
-	public function countJustifiedAbsencesByDs(int $idDs): int
+	public function countAbsencesJustifieesParDs(int $idDs): int
 	{
 		return $this->where('id_ds', $idDs)
 					->where('absence_justifie', true)
@@ -146,7 +146,7 @@ class AbsenceModel extends Model
 	/**
 	 * Convoque (1) ou retire (0) un étudiant du rattrapage
 	 */
-	public function markForMakeup(int $idDs, string $codeEtudiant, int $rattrape = 1): bool
+	public function markPourRattrapage(int $idDs, string $codeEtudiant, int $rattrape = 1): bool
 	{
 		return $this->where('id_ds', $idDs)
 					->where('code_etudiant', $codeEtudiant)

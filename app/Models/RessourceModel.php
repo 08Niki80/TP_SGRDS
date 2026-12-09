@@ -65,7 +65,7 @@ class RessourceModel extends Model
 		return $this->delete($codeRessource);
 	}
 
-	public function getAllResourcesBySemesters(string $semesterCode)
+	public function getRessourcesParSemestres(string $semesterCode)
 	{
 		$numSemestre = substr($semesterCode, 1);
 
@@ -77,7 +77,7 @@ class RessourceModel extends Model
 	/**
 	 * Récupère toutes les ressources pour un dropdown
 	 */
-	public function getAllResourcesForDropdown(): array
+	public function getRessourcesPourListe(): array
 	{
 		$resources = $this->select('code_ressource, nom_ressource')->orderBy('code_ressource', 'ASC')->findAll();
 		$dropdown = [];
@@ -90,7 +90,7 @@ class RessourceModel extends Model
 	/**
 	 * Récupère tous les codes de ressources pour la validation
 	 */
-	public function getAllResourceCodes(): array
+	public function getCodesRessources(): array
 	{
 		$resources = $this->select('code_ressource')->findAll();
 		return array_column($resources, 'code_ressource');
@@ -99,12 +99,12 @@ class RessourceModel extends Model
 	/**
 	 * Récupère les ressources par semestre pour un dropdown
 	 */
-	public function getResourcesBySemesterForDropdown(string $semesterCode): array
+	public function getRessourcesParSemestrePourListe(string $semesterCode): array
 	{
-		$resources = $this->getAllResourcesBySemesters($semesterCode);
+		$resources = $this->getRessourcesParSemestres($semesterCode);
 
 		if (empty($resources)) {
-			return $this->getAllResourcesForDropdown();
+			return $this->getRessourcesPourListe();
 		}
 
 		$dropdown = [];
@@ -117,9 +117,9 @@ class RessourceModel extends Model
 	/**
 	 * Récupère les ressources par semestre pour AJAX
 	 */
-	public function getResourcesBySemesterForAjax(string $semesterCode): array
+	public function getRessourcesParSemestrePourAjax(string $semesterCode): array
 	{
-		$resources = $this->getAllResourcesBySemesters($semesterCode);
+		$resources = $this->getRessourcesParSemestres($semesterCode);
 
 		if (empty($resources)) {
 			$resources = $this->findAll();
@@ -135,7 +135,7 @@ class RessourceModel extends Model
 		return $result;
 	}
 
-	public function getNameByCode(string $code): ?string
+	public function getNomParCode(string $code): ?string
 	{
 		$resource = $this->where('code_ressource', $code)->first();
 		return $resource ? $resource['nom_ressource'] : null;

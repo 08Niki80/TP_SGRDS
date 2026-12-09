@@ -101,7 +101,7 @@ class DsModel extends Model
 	/**
 	 * Récupère la liste des DS avec pagination et filtres
 	 */
-	public function getPaginatedDS(int $perPage, array $filters = [])
+	public function getDsPagines(int $perPage, array $filters = [])
 	{
 		$this->select('
 			ds.id_ds,
@@ -163,7 +163,7 @@ class DsModel extends Model
 	/**
 	 * Récupère un DS avec tous ses détails
 	 */
-	public function getDsWithDetails(int $id)
+	public function getDsAvecDetails(int $id)
 	{
 		$this->select('
 			ds.id_ds,
@@ -242,7 +242,7 @@ class DsModel extends Model
 		return $this->update($idDs, ['etat' => $etat]);
 	}
 
-	public function updateEtatByRattrapageDate()
+	public function updateEtatParDateRattrapage()
 	{
 		$now = date('Y-m-d');
 
@@ -274,7 +274,7 @@ class DsModel extends Model
 	/**
 	 * Vérifie et corrige les DS sans absences qui ne sont pas en état REFUSE
 	 */
-	public function updateEtatByAbsences()
+	public function updateEtatParAbsences()
 	{
 		$sql = "SELECT ds.id_ds
 				FROM ds

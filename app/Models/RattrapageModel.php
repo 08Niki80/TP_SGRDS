@@ -93,7 +93,7 @@ class RattrapageModel extends Model
 	/**
 	 * Récupère la liste des rattrapages avec pagination et filtres
 	 */
-	public function getPaginatedRattrapages(int $perPage, array $filters = [])
+	public function getRattrapagesPagines(int $perPage, array $filters = [])
 	{
 		$this->select('
 			rattrapage.id_rattrapage,
@@ -162,7 +162,7 @@ class RattrapageModel extends Model
 	 * Récupère un rattrapage avec tous ses détails
 	 * (avec les informations du premier DS rattrapé : id_ds, date, ressource)
 	 */
-	public function getRattrapageWithDetails(int $id)
+	public function getRattrapageAvecDetails(int $id)
 	{
 		$this->select('
 			rattrapage.*,
@@ -215,7 +215,7 @@ class RattrapageModel extends Model
 	 * Passe à TERMINE les rattrapages dont la date est passée
 	 * (un rattrapage refusé reste refusé)
 	 */
-	public function updateEtatByDate()
+	public function updateEtatParDate()
 	{
 		$now = date('Y-m-d');
 

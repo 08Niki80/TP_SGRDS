@@ -48,12 +48,12 @@ class EnseignantRessourceModel extends Model
         return $this->findAll();
     }
 
-    public function getRessourcesByEnseignant($codeEnseignant)
+    public function getRessourcesParEnseignant($codeEnseignant)
     {
         return $this->where('code_enseignant', $codeEnseignant)->findAll();
     }
 
-    public function getEnseignantsByRessource($codeRessource)
+    public function getEnseignantsParRessource($codeRessource)
     {
         return $this->where('code_ressource', $codeRessource)->findAll();
     }

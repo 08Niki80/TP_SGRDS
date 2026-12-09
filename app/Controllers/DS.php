@@ -3,24 +3,24 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use App\Controllers\Auth;
+use App\Controllers\Connexion;
 
 class DS extends BaseController
 {
 	protected $dsService;
-	protected $authController;
+	protected $connexion;
 
 	public function __construct()
 	{
 		helper(['form']);
 
 		$this->dsService      = service('ds');
-		$this->authController = new Auth();
+		$this->connexion = new Connexion();
 	}
 
 	public function index()
 	{
-		if ($this->authController->estConnecte()) {
+		if ($this->connexion->estConnecte()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
 
@@ -41,7 +41,7 @@ class DS extends BaseController
 
 	public function detail($id = null)
 	{
-		if ($this->authController->estConnecte()) {
+		if ($this->connexion->estConnecte()) {
 			session()->setTempdata('redirect_after_login', 'ds/detail/' . $id, 300);
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
@@ -63,10 +63,10 @@ class DS extends BaseController
 
 	public function ajout()
 	{
-		if ($this->authController->estConnecte()) {
+		if ($this->connexion->estConnecte()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
-		if ($this->authController->estDE()) {
+		if ($this->connexion->estDE()) {
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		}
 
@@ -81,10 +81,10 @@ class DS extends BaseController
 
 	public function save()
 	{
-		if ($this->authController->estConnecte()) {
+		if ($this->connexion->estConnecte()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
-		if ($this->authController->estDE()) {
+		if ($this->connexion->estDE()) {
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		}
 
@@ -112,10 +112,10 @@ class DS extends BaseController
 
 	public function modifier($id)
 	{
-		if ($this->authController->estConnecte()) {
+		if ($this->connexion->estConnecte()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
-		if ($this->authController->estDE()) {
+		if ($this->connexion->estDE()) {
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		}
 
@@ -132,10 +132,10 @@ class DS extends BaseController
 
 	public function update($id)
 	{
-		if ($this->authController->estConnecte()) {
+		if ($this->connexion->estConnecte()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
-		if ($this->authController->estDE()) {
+		if ($this->connexion->estDE()) {
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		}
 
@@ -166,10 +166,10 @@ class DS extends BaseController
 
 	public function validerRattrapage($id)
 	{
-		if ($this->authController->estConnecte()) {
+		if ($this->connexion->estConnecte()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
-		if ($this->authController->estENS()) {
+		if ($this->connexion->estENS()) {
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		}
 
@@ -178,10 +178,10 @@ class DS extends BaseController
 
 	public function refuserRattrapage($id)
 	{
-		if ($this->authController->estConnecte()) {
+		if ($this->connexion->estConnecte()) {
 			return redirect()->to('login')->with('error', 'Vous n\'êtes pas connecté.');
 		}
-		if ($this->authController->estENS()) {
+		if ($this->connexion->estENS()) {
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		}
 		if (!$id) {
@@ -200,7 +200,7 @@ class DS extends BaseController
 		return redirect()->to('ds')->with('error', 'Erreur lors du refus du rattrapage.');
 	}
 
-	public function getResourcesBySemester()
+	public function getRessourcesParSemestre()
 	{
 		$semester  = $this->request->getGet('semester');
 		$resources = $this->dsService->getRessourcesParSemestre($semester);
@@ -208,7 +208,7 @@ class DS extends BaseController
 		return $this->response->setJSON($resources);
 	}
 
-	public function getTeachersByResource()
+	public function getEnseignantsParRessource()
 	{
 		$resource = $this->request->getGet('resource');
 		$result   = $this->dsService->getEnseignantsParRessource($resource);
@@ -216,7 +216,7 @@ class DS extends BaseController
 		return $this->response->setJSON($result);
 	}
 
-	public function getStudentsBySemester()
+	public function getEtudiantsParSemestre()
 	{
 		$semester = $this->request->getGet('semester');
 		$keyword  = $this->request->getGet('keyword') ?? '';

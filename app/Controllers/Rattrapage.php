@@ -7,7 +7,7 @@ use App\Controllers\BaseController;
 class Rattrapage extends BaseController
 {
     protected $rattrapageService;
-    protected Auth $authController;
+    protected Connexion $connexion;
 
     private const TYPES = [
         'MACHINE' => 'Machine',
@@ -20,16 +20,16 @@ class Rattrapage extends BaseController
         helper(['form']);
 
         $this->rattrapageService = service('rattrapage');
-        $this->authController    = new Auth();
+        $this->connexion    = new Connexion();
     }
 
     private function verifAcces (bool $restrictEns = false)
     {
-        if ($this->authController->estConnecte()) {
+        if ($this->connexion->estConnecte()) {
             return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
         }
 
-        if ($restrictEns && $this->authController->estENS()) {
+        if ($restrictEns && $this->connexion->estENS()) {
             return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
         }
 
@@ -52,7 +52,7 @@ class Rattrapage extends BaseController
             'date_fin'   => $this->request->getGet('date_fin') ?? '',
         ];
 
-        $data = $this->rattrapageService->getListeData($filters, $perPage);
+        $data = $this->rattrapageService->getDonneesListe($filters, $perPage);
 
         return view('rattrapage/index', $data);
     }
@@ -66,7 +66,7 @@ class Rattrapage extends BaseController
         $perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
         $keyword = $this->request->getGet('keyword') ?? '';
 
-        $data = $this->rattrapageService->getAjoutData($idDs, $perPage, $keyword);
+        $data = $this->rattrapageService->getDonneesAjout($idDs, $perPage, $keyword);
         if (!$data) {
             return redirect()->to('ds')->with('error', 'DS non trouvé');
         }
@@ -90,7 +90,7 @@ class Rattrapage extends BaseController
         $post     = $this->request->getPost();
         $perPage  = max((int) ($this->request->getGet('perPage') ?? 10), 1);
         $keyword  = $this->request->getGet('keyword') ?? '';
-        $students = $this->rattrapageService->getStudentsByDs($idDs, $perPage, $keyword);
+        $students = $this->rattrapageService->getEtudiantsParDs($idDs, $perPage, $keyword);
 
         $justifies = $post['justify'] ?? [];
         foreach ($students as $student) {
@@ -169,7 +169,7 @@ class Rattrapage extends BaseController
         $perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
         $keyword = $this->request->getGet('keyword') ?? '';
 
-        $data = $this->rattrapageService->getDetailData($id, $perPage, $keyword);
+        $data = $this->rattrapageService->getDonneesDetail($id, $perPage, $keyword);
         if (!$data) {
             return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
         }
@@ -186,7 +186,7 @@ class Rattrapage extends BaseController
         $perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
         $keyword = $this->request->getGet('keyword') ?? '';
 
-        $data = $this->rattrapageService->getModifierData($id, $perPage, $keyword);
+        $data = $this->rattrapageService->getDonneesModification($id, $perPage, $keyword);
         if (!$data) {
             return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
         }
@@ -217,7 +217,7 @@ class Rattrapage extends BaseController
 
         if (!$this->validate($rules)) {
             return view('rattrapage/modifier', [
-                'rattrapage' => $this->rattrapageService->getRattrapageWithDetails($id),
+                'rattrapage' => $this->rattrapageService->getRattrapageAvecDetails($id),
                 'types'      => self::TYPES,
                 'validation' => $this->validator,
             ]);

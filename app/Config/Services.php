@@ -66,13 +66,13 @@ class Services extends BaseService
         return new \App\Services\MailService();
     }
 
-    public static function auth(bool $getShared = true)
+    public static function connexion(bool $getShared = true)
     {
         if ($getShared) {
-            return static::getSharedInstance('auth');
+            return static::getSharedInstance('connexion');
         }
 
-        return new \App\Services\AuthService();
+        return new \App\Services\ConnexionService();
     }
 
     public static function profil(bool $getShared = true)
