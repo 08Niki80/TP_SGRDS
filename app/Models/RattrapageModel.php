@@ -6,172 +6,90 @@ use CodeIgniter\Model;
 
 class RattrapageModel extends Model
 {
-    protected $table = 'rattrapage';
+    protected $table      = 'rattrapage';
     protected $primaryKey = 'id_rattrapage';
 
-    protected $returnType = 'array';
+    protected $useAutoIncrement = true;
+
+    protected $returnType     = 'array';
     protected $useSoftDeletes = false;
 
     protected $allowedFields = [
-        'id_ds',
-        'code',
         'date_rattrapage',
-        'duree_minutes',
         'heure_debut',
-        'etat',
-        'mail_envoye',
-        'date_creation',
+        'duree_minutes',
         'salle',
-        'type_exam'
+        'type_exam',
+        'etat',
+        'date_creation',
+        'id_semestre',
+        'code_enseignant',
     ];
 
+    protected bool $allowEmptyInserts = false;
+    protected bool $updateOnlyChanged = true;
+
+    // Dates
     protected $useTimestamps = false;
+    protected $dateFormat    = 'datetime';
+    protected $createdField  = 'date_creation';
+    protected $updatedField  = '';
+    protected $deletedField  = 'deleted_at';
 
-    /**
-     * Récupère la liste des rattrapages avec pagination et filtres
-     */
-    public function getPaginatedRattrapages(int $perPage, array $filters = [])
+    // Validation
+    protected $validationRules      = [];
+    protected $validationMessages   = [];
+    protected $skipValidation       = false;
+    protected $cleanValidationRules = true;
+
+    // Callbacks
+    protected $allowCallbacks = true;
+    protected $beforeInsert   = [];
+    protected $afterInsert    = [];
+    protected $beforeUpdate   = [];
+    protected $afterUpdate    = [];
+    protected $beforeFind     = [];
+    protected $afterFind      = [];
+    protected $beforeDelete   = [];
+    protected $afterDelete    = [];
+
+    public function getAll()
     {
-        $this->select('
-            rattrapage.id_rattrapage,
-            rattrapage.date_rattrapage,
-            rattrapage.duree_minutes,
-            rattrapage.heure_debut,
-            rattrapage.salle,
-            rattrapage.etat,
-            rattrapage.type_exam,
-            ressource.coderessource,
-            ressource.nomressource,
-            enseignant.nom as enseignant_nom,
-            enseignant.prenom as enseignant_prenom,
-            semestre.code as semestre_code,
-            ds.date_ds
-        ');
-        
-        $this->join('ds', 'ds.id_ds = rattrapage.id_ds');
-        $this->join('ressource', 'ressource.coderessource = ds.coderessource');
-        $this->join('enseignant', 'enseignant.code = rattrapage.code');
-        $this->join('semestre', 'semestre.id_semestre = ds.id_semestre');
-
-        if (!empty($filters['keyword'])) {
-            $this->groupStart()
-                 ->like('ressource.nomressource', $filters['keyword'])
-                 ->orLike('enseignant.nom', $filters['keyword'])
-                 ->orLike('ressource.coderessource', $filters['keyword'])
-                 ->groupEnd();
-        }
-
-        if (!empty($filters['resource'])) {
-            $this->where('ds.coderessource', $filters['resource']);
-        }
-
-        if (!empty($filters['semester'])) {
-            $this->where('semestre.code', $filters['semester']);
-        }
-
-        if (!empty($filters['teacher'])) {
-            $this->where('enseignant.nom', $filters['teacher']);
-        }
-
-        if (!empty($filters['date_debut'])) {
-            $this->where('rattrapage.date_rattrapage >=', $filters['date_debut']);
-        }
-
-        if (!empty($filters['date_fin'])) {
-            $this->where('rattrapage.date_rattrapage <=', $filters['date_fin']);
-        }
-
-        $this->orderBy('rattrapage.date_rattrapage', 'DESC');
-
-        $results = $this->paginate($perPage, 'default');
-
-        foreach ($results as &$row) {
-            $row['duree_formatee'] = $this->formatDuree($row['duree_minutes']);
-        }
-
-        return $results;
+        return $this->orderBy('date_rattrapage', 'DESC')->findAll();
     }
 
-    /**
-     * Récupère un rattrapage avec tous ses détails
-     */
-    public function getRattrapageWithDetails(int $id)
+    public function getRattrapage($idRattrapage)
     {
-        $this->select('
-            rattrapage.*,
-            ds.date_ds,
-            ds.type_exam as ds_type_exam,
-            ressource.coderessource,
-            ressource.nomressource,
-            enseignant.code as enseignant_code,
-            enseignant.nom as enseignant_nom,
-            enseignant.prenom as enseignant_prenom,
-            semestre.id_semestre,
-            semestre.code as semestre_code
-        ');
-        
-        $this->join('ds', 'ds.id_ds = rattrapage.id_ds');
-        $this->join('ressource', 'ressource.coderessource = ds.coderessource');
-        $this->join('enseignant', 'enseignant.code = rattrapage.code');
-        $this->join('semestre', 'semestre.id_semestre = ds.id_semestre');
-
-        $result = $this->where('rattrapage.id_rattrapage', $id)->first();
-
-        if ($result) {
-            $result['duree_formatee'] = $this->formatDuree($result['duree_minutes']);
-            $result['enseignant_complet'] = $result['enseignant_prenom'] . ' ' . $result['enseignant_nom'];
-        }
-
-        return $result;
+        return $this->find($idRattrapage);
     }
 
-    /**
-     * Insère un nouveau rattrapage
-     */
-    public function insertRattrapage(array $data)
+    public function getBySemestre($idSemestre)
+    {
+        return $this->where('id_semestre', $idSemestre)->orderBy('date_rattrapage', 'DESC')->findAll();
+    }
+
+    public function getByEnseignant($codeEnseignant)
+    {
+        return $this->where('code_enseignant', $codeEnseignant)->orderBy('date_rattrapage', 'DESC')->findAll();
+    }
+
+    public function getByEtat($etat)
+    {
+        return $this->where('etat', $etat)->orderBy('date_rattrapage', 'ASC')->findAll();
+    }
+
+    public function creerRattrapage($data)
     {
         return $this->insert($data);
     }
 
-    /**
-     * Met à jour l'état d'un rattrapage
-     */
-    public function updateEtat(int $id, string $etat)
+    public function majRattrapage($idRattrapage, $data)
     {
-        return $this->update($id, ['etat' => $etat]);
+        return $this->update($idRattrapage, $data);
     }
 
-    /**
-     * Met à jour un rattrapage
-     */
-    public function updateRattrapage(int $id, array $data)
+    public function supprimerRattrapage($idRattrapage)
     {
-        return $this->update($id, $data);
-    }
-
-    /**
-     * Formate la durée en HH:MM ou 1h30
-     */
-    private function formatDuree(int $minutes): string
-    {
-        $heures = floor($minutes / 60);
-        $mins = $minutes % 60;
-        return $heures . 'h' . sprintf('%02d', $mins);
-    }
-
-    public function updateEtatByDate()
-    {
-        $now = date('Y-m-d');
-
-        $sql = "SELECT id_rattrapage 
-                FROM rattrapage 
-                WHERE date_rattrapage < ? AND etat != 'TERMINE'";
-
-        $query = $this->db->query($sql, [$now]);
-        $rattrapages = $query->getResultArray();
-
-        foreach ($rattrapages as $rattrapage) {
-            $this->updateEtat($rattrapage['id_rattrapage'], 'TERMINE');
-        }
+        return $this->delete($idRattrapage);
     }
 }

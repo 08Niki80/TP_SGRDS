@@ -6,91 +6,65 @@ use CodeIgniter\Model;
 
 class RessourceModel extends Model
 {
-    protected $table = 'ressource';
-    protected $primaryKey = 'coderessource';
-    protected $allowedFields = ['nomressource'];
+    protected $table      = 'ressource';
+    protected $primaryKey = 'cod_ressource';
 
-    protected $returnType = 'array';
+    protected $useAutoIncrement = false;
+
+    protected $returnType     = 'array';
     protected $useSoftDeletes = false;
+
+    protected $allowedFields = ['cod_ressource', 'nom_ressource'];
+
+    protected bool $allowEmptyInserts = false;
+    protected bool $updateOnlyChanged = true;
+
+    // Dates
     protected $useTimestamps = false;
+    protected $dateFormat    = 'datetime';
+    protected $createdField  = 'created_at';
+    protected $updatedField  = 'updated_at';
+    protected $deletedField  = 'deleted_at';
 
-    public function getAllResourcesBySemesters(string $semesterCode)
+    // Validation
+    protected $validationRules      = [];
+    protected $validationMessages   = [];
+    protected $skipValidation       = false;
+    protected $cleanValidationRules = true;
+
+    // Callbacks
+    protected $allowCallbacks = true;
+    protected $beforeInsert   = [];
+    protected $afterInsert    = [];
+    protected $beforeUpdate   = [];
+    protected $afterUpdate    = [];
+    protected $beforeFind     = [];
+    protected $afterFind      = [];
+    protected $beforeDelete   = [];
+    protected $afterDelete    = [];
+
+    public function getAll()
     {
-        // Extraire numéro semestre S1 → 1, S2 → 2, etc
-        $numSemestre = substr($semesterCode, 1);
-
-        return $this->select('ressource.coderessource, ressource.nomressource')
-                    ->like('ressource.coderessource', 'R' . $numSemestre . '.', 'after') // filtre par préfixe R1., R2., etc
-                    ->findAll();
+        return $this->orderBy('cod_ressource', 'ASC')->findAll();
     }
 
-
-    /**
-     * Récupère toutes les ressources pour un dropdown
-     */
-    public function getAllResourcesForDropdown(): array
+    public function getRessource($codRessource)
     {
-        $resources = $this->select('coderessource, nomressource')->orderBy('coderessource', 'ASC')->findAll();
-        $dropdown = [];
-        foreach ($resources as $resource) {
-            $dropdown[$resource['coderessource']] = $resource['nomressource'];
-        }
-        return $dropdown;
+        return $this->find($codRessource);
     }
 
-    /**
-     * Récupère tous les codes de ressources pour la validation
-     */
-    public function getAllResourceCodes(): array
+    public function creerRessource($data)
     {
-        $resources = $this->select('coderessource')->findAll();
-        return array_column($resources, 'coderessource');
+        return $this->insert($data);
     }
 
-    /**
-     * Récupère les ressources par semestre pour un dropdown
-     */
-    public function getResourcesBySemesterForDropdown(string $semesterCode): array
+    public function majRessource($codRessource, $data)
     {
-        $resources = $this->getAllResourcesBySemesters($semesterCode);
-        
-        if (empty($resources)) {
-            return $this->getAllResourcesForDropdown();
-        }
-        
-        $dropdown = [];
-        foreach ($resources as $resource) {
-            // NE PAS concaténer ici, juste nom de ressource brut
-            $dropdown[$resource['coderessource']] = $resource['nomressource'];
-        }
-        return $dropdown;
+        return $this->update($codRessource, $data);
     }
 
-
-    /**
-     * Récupère les ressources par semestre pour AJAX
-     */
-    public function getResourcesBySemesterForAjax(string $semesterCode): array
+    public function supprimerRessource($codRessource)
     {
-        $resources = $this->getAllResourcesBySemesters($semesterCode);
-        
-        if (empty($resources)) {
-            $resources = $this->findAll();
-        }
-        
-        $result = [];
-        foreach ($resources as $resource) {
-            $result[] = [
-                'code' => $resource['coderessource'],
-                'nom' => $resource['nomressource'], // Pas de concaténation ici non plus
-            ];
-        }
-        return $result;
-    
-    }
-    public function getNameByCode(string $code): ?string
-    {
-        $resource = $this->where('coderessource', $code)->first();
-        return $resource ? $resource['nomressource'] : null;
+        return $this->delete($codRessource);
     }
 }
