@@ -33,17 +33,17 @@ class Auth extends BaseController
 	//  ATTENTION : ces méthodes retournent true quand l'accès est REFUSÉ
 	// -------------------------------------------------------------------
 
-	public function isConnected()
+	public function estConnected()
 	{
 		return ! session()->get('connected');
 	}
 
-	public function isDE()
+	public function estDE()
 	{
 		return session()->get('fonction') !== 'DE';
 	}
 
-	public function isENS()
+	public function estENS()
 	{
 		return session()->get('fonction') !== 'ENS';
 	}
@@ -52,7 +52,7 @@ class Auth extends BaseController
 	//  Connexion
 	// -------------------------------------------------------------------
 
-	public function login()
+	public function connexion()
 	{
 		helper('form');
 
@@ -72,7 +72,7 @@ class Auth extends BaseController
 		]);
 	}
 
-	public function doLogin()
+	public function traiterConnexion()
 	{
 		helper(['form', 'cookie']);
 
@@ -112,7 +112,7 @@ class Auth extends BaseController
 	//  Mot de passe oublié
 	// -------------------------------------------------------------------
 
-	public function forgotPassword()
+	public function MotDePasseOublie()
 	{
 		helper('form');
 
@@ -122,7 +122,7 @@ class Auth extends BaseController
 		]);
 	}
 
-	public function doForgotPassword()
+	public function traiterMotDePasseOublie()
 	{
 		helper('form');
 
@@ -151,7 +151,7 @@ class Auth extends BaseController
 	//  Nouveau mot de passe
 	// -------------------------------------------------------------------
 
-	public function resetPassword(?string $token = null)
+	public function Reinitialisation(?string $token = null)
 	{
 		helper('form');
 
@@ -172,7 +172,7 @@ class Auth extends BaseController
 		]);
 	}
 
-	public function doResetPassword(string $token)
+	public function traiterReinitialisation(string $token)
 	{
 		helper('form');
 
@@ -208,7 +208,7 @@ class Auth extends BaseController
 	//  Déconnexion
 	// -------------------------------------------------------------------
 
-	public function logout()
+	public function deconnecter()
 	{
 		session()->destroy();
 
