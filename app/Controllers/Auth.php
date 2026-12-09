@@ -33,7 +33,7 @@ class Auth extends BaseController
 	//  ATTENTION : ces méthodes retournent true quand l'accès est REFUSÉ
 	// -------------------------------------------------------------------
 
-	public function estConnected()
+	public function estConnecte()
 	{
 		return ! session()->get('connected');
 	}

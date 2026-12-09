@@ -25,7 +25,7 @@ class Rattrapage extends BaseController
 
     private function verifAcces (bool $restrictEns = false)
     {
-        if ($this->authController->estConnected()) {
+        if ($this->authController->estConnecte()) {
             return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
         }
 

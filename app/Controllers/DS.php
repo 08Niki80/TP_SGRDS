@@ -20,7 +20,7 @@ class DS extends BaseController
 
 	public function index()
 	{
-		if ($this->authController->estConnected()) {
+		if ($this->authController->estConnecte()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
 
@@ -41,7 +41,7 @@ class DS extends BaseController
 
 	public function detail($id = null)
 	{
-		if ($this->authController->estConnected()) {
+		if ($this->authController->estConnecte()) {
 			session()->setTempdata('redirect_after_login', 'ds/detail/' . $id, 300);
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
@@ -63,7 +63,7 @@ class DS extends BaseController
 
 	public function ajout()
 	{
-		if ($this->authController->estConnected()) {
+		if ($this->authController->estConnecte()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
 		if ($this->authController->estDE()) {
@@ -81,7 +81,7 @@ class DS extends BaseController
 
 	public function save()
 	{
-		if ($this->authController->estConnected()) {
+		if ($this->authController->estConnecte()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
 		if ($this->authController->estDE()) {
@@ -114,7 +114,7 @@ class DS extends BaseController
 
 	public function modifier($id)
 	{
-		if ($this->authController->estConnected()) {
+		if ($this->authController->estConnecte()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
 		if ($this->authController->estDE()) {
@@ -134,7 +134,7 @@ class DS extends BaseController
 
 	public function update($id)
 	{
-		if ($this->authController->estConnected()) {
+		if ($this->authController->estConnecte()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
 		if ($this->authController->estDE()) {
@@ -170,7 +170,7 @@ class DS extends BaseController
 
 	public function validerRattrapage($id)
 	{
-		if ($this->authController->estConnected()) {
+		if ($this->authController->estConnecte()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
 		if ($this->authController->estENS()) {
@@ -182,7 +182,7 @@ class DS extends BaseController
 
 	public function refuserRattrapage($id)
 	{
-		if ($this->authController->estConnected()) {
+		if ($this->authController->estConnecte()) {
 			return redirect()->to('login')->with('error', 'Vous n\'êtes pas connecté.');
 		}
 		if ($this->authController->estENS()) {

@@ -33,7 +33,7 @@ class Profil extends BaseController
 
 	private function redirigerSiNonConnecte()
 	{
-		if ($this->authController->estConnected()) {
+		if ($this->authController->estConnecte()) {
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
 
