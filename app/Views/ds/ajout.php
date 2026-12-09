@@ -51,7 +51,6 @@ MySGRDS | Ajout d'un DS
 					'type' => 'date',
 					'class' => 'form-input',
 					'value' => set_value('date'),
-					'max' => date('Y-m-d'),
 					'required' => true
 				]); ?>
 				<?= validation_show_error('date') ?>

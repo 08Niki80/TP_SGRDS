@@ -273,10 +273,6 @@ class DsService
 				. DsModel::HEURE_MIN . ' et ' . DsModel::HEURE_MAX . ' (début + durée).';
 		}
 
-		if (!$this->dsModel->estPasse($donnees['date'], $donnees['start'])) {
-			$erreurs['date'] = 'On ne peut saisir un DS qu\'une fois qu\'il a eu lieu.';
-		}
-
 		return $erreurs;
 	}
 
