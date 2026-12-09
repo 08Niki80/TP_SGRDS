@@ -13,7 +13,7 @@ DROP TYPE IF EXISTS fonction CASCADE;
 DROP TYPE IF EXISTS type_exam CASCADE;
 DROP TYPE IF EXISTS etat CASCADE;
 
-CREATE TYPE fonction AS ENUM ('ENS', 'DE');
+--CREATE TYPE fonction AS ENUM ('ENS', 'DE');
 CREATE TYPE type_exam AS ENUM ('MACHINE', 'ORAL', 'PAPIER');
 CREATE TYPE etat AS ENUM ('PREVU', 'REFUSE', 'TERMINE', 'EN ATTENTE');
 
@@ -26,7 +26,7 @@ CREATE TABLE personne (
 
 CREATE TABLE enseignant (
     password VARCHAR(100) NOT NULL,
-    fonction fonction NOT NULL DEFAULT 'ENS',
+    fonction varchar(3) NOT NULL in('ENS', 'DE'),
     reset_token VARCHAR(100),
     reset_expires TIMESTAMP,
     PRIMARY KEY (code)

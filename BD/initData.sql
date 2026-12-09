@@ -82,7 +82,7 @@ INSERT INTO ressource (codeRessource, nomRessource) VALUES
 ('R6.05', 'Developpement avance'),
 ('R6.06', 'Maintenance applicative');
 
--- Insertion des enseignants, mdp = pass123
+-- Insertion des enseignants, mdp =    pass123 
 INSERT INTO enseignant (code, nom, prenom, email, fonction, password) VALUES
 ('de000000', 'Admin', 'De', 'de000000@etu.univ-lehavre.fr', 'DE', '$2y$12$1BXA5fAgqD.xeEc5jVJm4u.TzoSSCx8Iv7Aw08LnQRgAE0qNhBID.'),
 ('lp000001', 'Le Pivert', 'Phillipe', 'lp000001@etu.univ-lehavre.fr', 'ENS', '$2y$12$1BXA5fAgqD.xeEc5jVJm4u.TzoSSCx8Iv7Aw08LnQRgAE0qNhBID.'),
@@ -107,6 +107,8 @@ INSERT INTO etudiant (code, nom, prenom, email, classe, id_semestre) VALUES
 ('ph000008', 'Petit', 'Hugo', 'ph000008@etu.univ-lehavre.fr', 'A2', 1),
 ('li000009', 'Leroy', 'Isabelle', 'li000009@etu.univ-lehavre.fr', 'B2', 1),
 ('cj000010', 'Carpentier', 'Julien', 'cj000010@etu.univ-lehavre.fr', 'A2', 1),
+
+
 
 -- Semestre 3, classes E à G, groupes 1 ou 2
 ('dl000011', 'Delacroix', 'Laura', 'dl000011@etu.univ-lehavre.fr', 'E1', 3),
