@@ -108,6 +108,8 @@ INSERT INTO etudiant (code, nom, prenom, email, classe, id_semestre) VALUES
 ('li000009', 'Leroy', 'Isabelle', 'li000009@etu.univ-lehavre.fr', 'B2', 1),
 ('cj000010', 'Carpentier', 'Julien', 'cj000010@etu.univ-lehavre.fr', 'A2', 1),
 
+
+
 -- Semestre 3, classes E à G, groupes 1 ou 2
 ('dl000011', 'Delacroix', 'Laura', 'dl000011@etu.univ-lehavre.fr', 'E1', 3),
 ('vt000012', 'Vuitton', 'Thomas', 'vt000012@etu.univ-lehavre.fr', 'E1', 3),
