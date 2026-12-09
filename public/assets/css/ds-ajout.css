@@ -82,6 +82,16 @@
     padding-right: 35px;
 }
 
+.duration-group {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.duration-group .form-input {
+	width: 80px;
+}
+
 /* Section Étudiants */
 .students-section .search-input-group {
     position: relative;

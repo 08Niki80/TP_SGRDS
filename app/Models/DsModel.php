@@ -9,6 +9,9 @@ class DsModel extends Model
 	protected $table      = 'ds';
 	protected $primaryKey = 'id_ds';
 
+	public const HEURE_MIN = '08:00';
+	public const HEURE_MAX = '19:00';
+
 	protected $useAutoIncrement = true;
 
 	protected $returnType     = 'array';
@@ -165,6 +168,7 @@ class DsModel extends Model
 		$this->select('
 			ds.id_ds,
 			ds.date_ds,
+			ds.heure_debut,
 			ds.duree_minutes,
 			ds.type_exam,
 			ressource.code_ressource,
@@ -198,6 +202,31 @@ class DsModel extends Model
 		$heures = floor($minutes / 60);
 		$mins = $minutes % 60;
 		return sprintf('%02d:%02d', $heures, $mins);
+	}
+
+	/**
+	 * Toute l'épreuve (début + durée) doit se dérouler entre 8h et 19h
+	 */
+	public function horaireValide(string $heureDebut, int $dureeMinutes): bool
+	{
+		$debut = $this->enMinutes($heureDebut);
+
+		return $debut >= $this->enMinutes(self::HEURE_MIN)
+			&& $debut + $dureeMinutes <= $this->enMinutes(self::HEURE_MAX);
+	}
+
+	/**
+	 * Un DS ne se saisit qu'une fois commencé : c'est là qu'on connaît les absents
+	 */
+	public function estPasse(string $date, string $heureDebut): bool
+	{
+		return strtotime($date . ' ' . $heureDebut) <= time();
+	}
+
+	private function enMinutes(string $heure): int
+	{
+		[$heures, $minutes] = explode(':', $heure);
+		return (int) $heures * 60 + (int) $minutes;
 	}
 
 	public function setEtat(int $idDs, string $etat)
