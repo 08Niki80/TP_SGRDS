@@ -145,11 +145,12 @@ MySGRDS | Ajouter Rattrapage
                     <tbody id="students-tbody">
                         <?php if (!empty($students)): ?>
 
-                            <?php 
+                            <?php
                             $oldJustify = $old_justify ?? [];
-                            foreach ($students as $student): 
+                            foreach ($students as $student):
                                 $sid = esc($student['id']);
-                                $checked = isset($oldJustify[$sid]) && $oldJustify[$sid] === 'on';
+                                $canRattraper = !empty($student['justifie']);
+                                $checked = $canRattraper && isset($oldJustify[$sid]) && $oldJustify[$sid] === 'on';
                             ?>
                             <tr>
                                 <td><?= esc($student['id']) ?></td>
@@ -159,7 +160,7 @@ MySGRDS | Ajouter Rattrapage
                                 <td><?= $student['justifie'] ? 'Justifié' : 'Non justifié' ?></td>
                                 <td>
                                     <?php echo form_hidden("justify[{$sid}]", 'off'); ?>
-                                    <?php echo form_checkbox("justify[{$sid}]", 'on', $checked); ?>
+                                    <?php echo form_checkbox("justify[{$sid}]", 'on', $checked, $canRattraper ? '' : 'disabled'); ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
@@ -181,6 +182,7 @@ MySGRDS | Ajouter Rattrapage
 
                     </tbody>
                 </table>
+                <?= validation_show_error('justify') ?>
                 <div class="pagination-container">
                     <?php if (isset($pager)): ?>
                         <?= $pager->links('default', 'default_full') ?>
