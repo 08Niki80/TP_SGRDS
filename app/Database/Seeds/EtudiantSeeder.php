@@ -21,6 +21,20 @@ class EtudiantSeeder extends Seeder
             ['li000009', 'Leroy',       'Isabelle',  'B2', 1],
             ['cj000010', 'Carpentier',  'Julien',    'A2', 1],
 			['dl240416', 'Descourtis',      'Laurent',     'B2', 1],
+			['gm240001', 'Garnier',     'Maelle',  'A1', 1],
+            ['bn240002', 'Bernier',     'Nolan',   'B1', 1],
+            ['fi240003', 'Faure',       'Ines',    'C1', 1],
+            ['ll240004', 'Legrand',     'Lucas',   'C2', 1],
+            ['cj240005', 'Chevalier',  'Jade',    'B2', 1],
+            ['gl240006', 'Gauthier',    'Leo',     'A2', 1],
+            ['rm240007', 'Roche',       'Manon',   'A1', 1],
+            ['an240008', 'Andre',       'Nathan',  'B1', 1],
+            ['fl240009', 'Francois',    'Lina',    'C1', 1],
+            ['mt240010', 'Mercier',     'Tom',     'C2', 1],
+            ['bm240011', 'Blanc',       'Mila',    'B2', 1],
+            ['gn240012', 'Guerin',      'Noe',     'A2' ,1],
+            ['me240013', 'Moulin',      'Emma',    'A1', 1],
+			
 
             // Semestre 3
             ['dl000011', 'Delacroix',   'Laura',     'E1', 3],
