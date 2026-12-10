@@ -169,6 +169,10 @@
     accent-color: #5ABD89;
 }
 
+.students-table input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+}
+
 /* Pagination dans la section étudiants */
 .students-section .pagination-container {
     padding: 15px 10px;

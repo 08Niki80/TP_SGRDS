@@ -109,7 +109,6 @@ class Rattrapage extends BaseController
 		$type = (string) $this->request->getPost('type');
 		$sallesAutorisees = self::SALLES_PAR_TYPE[$type] ?? [];
 
-		
 		$rules = [
 			'semester' => 'required|in_list[' . $dsInfo['semestre_code'] . ']',
 			'resource' => 'required|in_list[' . $dsInfo['code_ressource'] . ' ' . $dsInfo['nom_ressource'] . ']',
@@ -125,6 +124,11 @@ class Rattrapage extends BaseController
 		$validation->setRules($rules);
 		$isValid = $validation->run($post);
 
+		if ($isValid && $post['date'] <= $dsInfo['date_ds']) {
+			$validation->setError('date', 'La date du rattrapage doit être postérieure à celle du DS.');
+			$isValid = false;
+		}
+
 		foreach ($post['justify'] as $val) 
 		{
 			if (!in_array($val, ['on', 'off'], true)) 
@@ -133,6 +137,20 @@ class Rattrapage extends BaseController
 				$isValid = false;
 				break;
 			}
+		}
+
+		$hasSelectedJustifiedStudent = false;
+		foreach ($students as $student) {
+			$studentId = $student['id'];
+			if (!empty($student['justifie']) && ($post['justify'][$studentId] ?? null) === 'on') {
+				$hasSelectedJustifiedStudent = true;
+				break;
+			}
+		}
+
+		if (!$hasSelectedJustifiedStudent) {
+			$validation->setError('justify', 'Veuillez sélectionner au moins un étudiant avec une justification valide.');
+			$isValid = false;
 		}
 
 		if (!$isValid) {
@@ -226,11 +244,11 @@ class Rattrapage extends BaseController
 			'type'     => 'required|in_list[MACHINE,PAPIER,ORAL]',
 			'duration' => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
 			'room'     => 'required|in_list[' . implode(',', $sallesAutorisees) . ']',		
-			];
+		];
 
-		if (!$this->validate($rules)) {
+		if (!$this->validate($rules)) 
 			return redirect()->back()->withInput();
-		}
+		
 
 		$post      = $this->request->getPost();
 		$rattrapes = $this->request->getPost('rattrape') ?? [];

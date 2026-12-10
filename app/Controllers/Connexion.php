@@ -67,7 +67,7 @@ class Connexion extends BaseController
 			return redirect()->to(site_url('rattrapage'));
 		}
 
-		return view('auth/login', [
+		return view('connexion/login', [
 			'error'   => $session->getFlashdata('error'),
 			'message' => $session->getFlashdata('message'),
 		]);
@@ -83,7 +83,7 @@ class Connexion extends BaseController
 		];
 
 		if (! $this->validate($regles)) {
-			return view('auth/login', [
+			return view('connexion/login', [
 				'error' => 'Veuillez remplir tous les champs.',
 			]);
 		}
@@ -94,7 +94,7 @@ class Connexion extends BaseController
 		);
 
 		if (! $utilisateur) {
-			return view('auth/login', [
+			return view('connexion/login', [
 				'error' => 'Identifiant ou mot de passe incorrect.',
 			]);
 		}
@@ -117,7 +117,7 @@ class Connexion extends BaseController
 	{
 		helper('form');
 
-		return view('auth/forgot_password', [
+		return view('connexion/forgot_password', [
 			'error'   => session()->getFlashdata('error'),
 			'message' => session()->getFlashdata('message'),
 		]);
@@ -130,7 +130,7 @@ class Connexion extends BaseController
 		$identifiant = trim($this->request->getPost('login') ?? '');
 
 		if ($identifiant === '') {
-			return view('auth/forgot_password', [
+			return view('connexion/forgot_password', [
 				'error' => 'Veuillez saisir votre identifiant universitaire ou votre email.',
 			]);
 		}
@@ -138,12 +138,12 @@ class Connexion extends BaseController
 		$resultat = $this->connexionService->demanderReinitialisation($identifiant);
 
 		if ($resultat === ConnexionService::DEMANDE_ECHEC_ENVOI) {
-			return view('auth/forgot_password', [
+			return view('connexion/forgot_password', [
 				'error' => 'Erreur lors de l’envoi de l’email de réinitialisation.',
 			]);
 		}
 
-		return view('auth/forgot_password', [
+		return view('connexion/forgot_password', [
 			'message' => 'Si un compte existe pour cet identifiant, un email de réinitialisation a été envoyé.',
 		]);
 	}
@@ -167,7 +167,7 @@ class Connexion extends BaseController
 			return redirect()->to(site_url('connecter'));
 		}
 
-		return view('auth/reset_password', [
+		return view('connexion/reset_password', [
 			'token' => $token,
 			'error' => session()->getFlashdata('error'),
 		]);
