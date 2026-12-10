@@ -161,13 +161,15 @@ class Rattrapage extends BaseController
 		}
 
 		if (!$isValid) {
-			return view('rattrapage/ajout', [
-				'validation'    => $validation,
-				'DSInformation' => array_merge($post, ['idDs' => $idDs]),
-				'types'         => self::TYPES,
-				'students'      => $students,
-				'old_justify'   => $post['justify'],
-			]);
+			$viewData = $this->rattrapageService->getDonneesAjout($idDs);
+			$viewData['validation'] = $validation;
+			$viewData['types'] = self::TYPES;
+			$viewData['students'] = $students;
+			$viewData['old_date'] = $post['date'] ?? '';
+			$viewData['old_justify'] = $post['justify'];
+			$viewData['old_room'] = $post['room'] ?? '';
+
+			return view('rattrapage/ajout', $viewData);
 		}
 
 		if (!$this->rattrapageService->creerRattrapage($idDs, $post, $dsInfo, $students)) {

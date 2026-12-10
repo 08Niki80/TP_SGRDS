@@ -18,176 +18,176 @@ MySGRDS | Ajouter Rattrapage
 <?= $this->section('content') ?>
 
 <div class="ds-ajout-container">
-    <?php echo form_open('rattrapage/sauvegarder/' . $DSInformation['idDs']); ?>
-    <?php echo form_hidden('codeEnseignant', $DSInformation['codeEnseignant']); ?>
-    
-    <div class="ds-ajout-layout">
-        <!-- Colonne gauche: Évaluation -->
-        <div class="evaluation-section">
-            <h2 class="section-title">Évaluation</h2>
-            
-            <div class="form-group">
-                <label>Semestre</label>
-                <div class="info-value"><?= esc($DSInformation['semester']) ?></div>
-                <?php echo form_hidden('semester', $DSInformation['semester']); ?>
-            </div>
+	<?php echo form_open('rattrapage/sauvegarder/' . $DSInformation['idDs']); ?>
+	<?php echo form_hidden('codeEnseignant', $DSInformation['codeEnseignant']); ?>
+	
+	<div class="ds-ajout-layout">
+		<!-- Colonne gauche: Évaluation -->
+		<div class="evaluation-section">
+			<h2 class="section-title">Évaluation</h2>
+			
+			<div class="form-group">
+				<label>Semestre</label>
+				<div class="info-value"><?= esc($DSInformation['semester']) ?></div>
+				<?php echo form_hidden('semester', $DSInformation['semester']); ?>
+			</div>
 
-            <div class="form-group">
-                <label>Ressource</label>
-                <div class="info-value info-value-long"><?= esc($DSInformation['resource']) ?></div>
-                <?php echo form_hidden('resource', $DSInformation['resource']); ?>
-            </div>
+			<div class="form-group">
+				<label>Ressource</label>
+				<div class="info-value info-value-long"><?= esc($DSInformation['resource']) ?></div>
+				<?php echo form_hidden('resource', $DSInformation['resource']); ?>
+			</div>
 
-            <div class="form-group">
-                <label>Professeur</label>
-                <div class="info-value"><?= esc($DSInformation['teacher']) ?></div>
-                <?php echo form_hidden('teacher', $DSInformation['teacher']); ?>
-            </div>
+			<div class="form-group">
+				<label>Professeur</label>
+				<div class="info-value"><?= esc($DSInformation['teacher']) ?></div>
+				<?php echo form_hidden('teacher', $DSInformation['teacher']); ?>
+			</div>
 
-            <div class="form-group">
-                <label>Date du DS initial</label>
-                <div class="info-value"><?= esc(date('d/m/Y', strtotime($DSInformation['date']))) ?></div>
-            </div>
+			<div class="form-group">
+				<label>Date du DS initial</label>
+				<div class="info-value"><?= esc(date('d/m/Y', strtotime($DSInformation['date']))) ?></div>
+			</div>
 
-            <div class="form-group-row">
-                <div class="form-group half">
-                    <label for="date">Date</label>
-                    <?php echo form_input([
-                        'name' => 'date',
-                        'id' => 'date',
-                        'type' => 'date',
-                        'class' => 'form-input',
-                        'value' => set_value('date'),
-                        'required' => true
-                    ]); ?>
-                    <?= validation_show_error('date') ?>
-                </div>
+			<div class="form-group-row">
+				<div class="form-group half">
+					<label for="date">Date</label>
+					<?php echo form_input([
+						'name' => 'date',
+						'id' => 'date',
+						'type' => 'date',
+						'class' => 'form-input',
+						'value' => $old_date ?? set_value('date'),                        
+						'required' => true
+					]); ?>
+					<?= validation_show_error('date') ?>
+				</div>
 
-                <div class="form-group half">
-                    <label for="hour">Heure</label>
-                    <?php echo form_input([
-                        'name' => 'hour',
-                        'id' => 'hour',
-                        'type' => 'time',
-                        'class' => 'form-input',
-                        'value' => set_value('hour'),
-                        'required' => true,
-                        'placeholder' => '13:45'
-                    ]); ?>
-                    <?= validation_show_error('hour') ?>
-                </div>
-            </div>
+				<div class="form-group half">
+					<label for="hour">Heure</label>
+					<?php echo form_input([
+						'name' => 'hour',
+						'id' => 'hour',
+						'type' => 'time',
+						'class' => 'form-input',
+						'value' => set_value('hour'),
+						'required' => true,
+						'placeholder' => '13:45'
+					]); ?>
+					<?= validation_show_error('hour') ?>
+				</div>
+			</div>
 
-            <div class="form-group-row">
-                <div class="form-group half">
-                    <label for="type">Type</label>
-                    <?php echo form_dropdown('type', $types, set_value('type', $DSInformation['type']), 'class="form-select" id="type"'); ?>
-                    <?= validation_show_error('type') ?>
-                </div>
+			<div class="form-group-row">
+				<div class="form-group half">
+					<label for="type">Type</label>
+					<?php echo form_dropdown('type', $types, set_value('type', $DSInformation['type']), 'class="form-select" id="type"'); ?>
+					<?= validation_show_error('type') ?>
+				</div>
 
-               <div class="form-group half">
+			<div class="form-group half">
 					<label for="room">Salle</label>
 					<?php echo form_dropdown(
 						'room',
 						['' => 'Choisir une salle'],
-						set_value('room', $rattrapage['salle'] ?? ''),
-						'class="form-select" id="room" data-actuelle="' . esc($rattrapage['salle'] ?? '') . '" required'
+						set_value('room', $old_room ?? ''),
+						'class="form-select" id="room" data-actuelle="' . esc($old_room ?? '') . '" required'
 					); ?>
 					<?= validation_show_error('room') ?>
 				</div>
-            </div>
+			</div>
 
-            <div class="form-group">
-                <label for="duration">Durée de l'évaluation</label>
-                <?php echo form_input([
-                    'name' => 'duration',
-                    'id' => 'duration',
-                    'type' => 'time',
-                    'class' => 'form-input',
-                    'value' => set_value('duration'),
-                    'required' => true,
-                    'placeholder' => '01:30'
-                ]); ?>
-                <?= validation_show_error('duration') ?>
-            </div>
-        </div>
+			<div class="form-group">
+				<label for="duration">Durée de l'évaluation</label>
+				<?php echo form_input([
+					'name' => 'duration',
+					'id' => 'duration',
+					'type' => 'time',
+					'class' => 'form-input',
+					'value' => set_value('duration'),
+					'required' => true,
+					'placeholder' => '01:30'
+				]); ?>
+				<?= validation_show_error('duration') ?>
+			</div>
+		</div>
 
-        <!-- Colonne droite: Étudiants -->
-        <div class="students-section">
-            <h2 class="section-title">Étudiants</h2>
-            
-            <div class="search-input-group">
-                <input 
-                    type="text" 
-                    placeholder="Rechercher un étudiant..." 
-                    id="student-search"
-                    onkeyup="filterStudents()"
-                >
-            </div>
+		<!-- Colonne droite: Étudiants -->
+		<div class="students-section">
+			<h2 class="section-title">Étudiants</h2>
+			
+			<div class="search-input-group">
+				<input 
+					type="text" 
+					placeholder="Rechercher un étudiant..." 
+					id="student-search"
+					onkeyup="filterStudents()"
+				>
+			</div>
 
-            <div class="students-table-container students-table-scroll">
-                <table class="students-table">
-                    <thead>
-                        <tr>
-                            <th>Identifiant</th>
-                            <th>Nom</th>
-                            <th>Prénom</th>
-                            <th>Classe</th>
-                            <th>Absence</th>
-                            <th>Rattrapage</th>
-                        </tr>
-                    </thead>
-                    <tbody id="students-tbody">
-                        <?php if (!empty($students)): ?>
+			<div class="students-table-container students-table-scroll">
+				<table class="students-table">
+					<thead>
+						<tr>
+							<th>Identifiant</th>
+							<th>Nom</th>
+							<th>Prénom</th>
+							<th>Classe</th>
+							<th>Absence</th>
+							<th>Rattrapage</th>
+						</tr>
+					</thead>
+					<tbody id="students-tbody">
+						<?php if (!empty($students)): ?>
 
-                            <?php
-                            $oldJustify = $old_justify ?? [];
-                            foreach ($students as $student):
-                                $sid = esc($student['id']);
-                                $canRattraper = !empty($student['justifie']);
-                                $checked = $canRattraper && isset($oldJustify[$sid]) && $oldJustify[$sid] === 'on';
-                            ?>
-                            <tr>
-                                <td><?= esc($student['id']) ?></td>
-                                <td><?= esc(strtoupper($student['nom'])) ?></td>
-                                <td><?= esc(ucfirst($student['prenom'])) ?></td>
-                                <td><?= esc($student['classe']) ?></td>
-                                <td><?= $student['justifie'] ? 'Justifié' : 'Non justifié' ?></td>
-                                <td>
-                                    <?php echo form_hidden("justify[{$sid}]", 'off'); ?>
-                                    <?php echo form_checkbox("justify[{$sid}]", 'on', $checked, $canRattraper ? '' : 'disabled'); ?>
-                                </td>
-                            </tr>
-                            <?php endforeach; ?>
-                                
-                            <?php for ($i = count($students ?? []); $i < 10; $i++): ?>
-                                <tr class="empty-row">
-                                    <?php for ($j = 0; $j < 6; $j++): ?>
-                                        <td></td>
-                                    <?php endfor; ?>
-                                </tr>
-                            <?php endfor; ?>
+							<?php
+							$oldJustify = $old_justify ?? [];
+							foreach ($students as $student):
+								$sid = esc($student['id']);
+								$canRattraper = !empty($student['justifie']);
+								$checked = $canRattraper && isset($oldJustify[$sid]) && $oldJustify[$sid] === 'on';
+							?>
+							<tr>
+								<td><?= esc($student['id']) ?></td>
+								<td><?= esc(strtoupper($student['nom'])) ?></td>
+								<td><?= esc(ucfirst($student['prenom'])) ?></td>
+								<td><?= esc($student['classe']) ?></td>
+								<td><?= $student['justifie'] ? 'Justifié' : 'Non justifié' ?></td>
+								<td>
+									<?php echo form_hidden("justify[{$sid}]", 'off'); ?>
+									<?php echo form_checkbox("justify[{$sid}]", 'on', $checked, $canRattraper ? '' : 'disabled'); ?>
+								</td>
+							</tr>
+							<?php endforeach; ?>
+								
+							<?php for ($i = count($students ?? []); $i < 10; $i++): ?>
+								<tr class="empty-row">
+									<?php for ($j = 0; $j < 6; $j++): ?>
+										<td></td>
+									<?php endfor; ?>
+								</tr>
+							<?php endfor; ?>
 
-                        <?php else: ?>
-                            <tr>
-                                <td colspan="7" class="no-data">Aucun élève trouvé</td>
-                            </tr>
-                        <?php endif; ?>
+						<?php else: ?>
+							<tr>
+								<td colspan="7" class="no-data">Aucun élève trouvé</td>
+							</tr>
+						<?php endif; ?>
 
 
-                    </tbody>
-                </table>
-            </div>
-            <?= validation_show_error('justify') ?>
-        </div>
-    </div>
+					</tbody>
+				</table>
+			</div>
+			<?= validation_show_error('justify') ?>
+		</div>
+	</div>
 
-    <!-- Bouton Submit -->
-    <div class="submit-container">
-        <?php echo form_submit('submit', '+ Ajouter le Rattrapage', 'class="btn-submit"'); ?>
-    </div>
-    
-    <?php echo form_close(); ?>
+	<!-- Bouton Submit -->
+	<div class="submit-container">
+		<?php echo form_submit('submit', '+ Ajouter le Rattrapage', 'class="btn-submit"'); ?>
+	</div>
+	
+	<?php echo form_close(); ?>
 </div>
 
 <?= $this->endSection() ?>
