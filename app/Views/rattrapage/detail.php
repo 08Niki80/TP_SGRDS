@@ -38,7 +38,7 @@ MySGRDS | Visionner Rattrapage
 
             <div class="info-group">
                 <label>Ressource</label>
-                <div class="info-value info-value-long"><?= esc($rattrapage['coderessource']) ?> <?= esc($rattrapage['nomressource']) ?></div>
+                <div class="info-value info-value-long"><?= esc($rattrapage['code_ressource']) ?> <?= esc($rattrapage['nom_ressource']) ?></div>
             </div>
 
             <div class="info-group">
@@ -153,6 +153,14 @@ MySGRDS | Visionner Rattrapage
         <a href="<?= base_url('rattrapage/modifier/' . $rattrapage['id_rattrapage']) ?>" class="btn-action btn-validate">
             <span class="btn-icon">✎</span> Modifier le rattrapage
         </a>
+
+        <?= form_open('rattrapage/supprimer/' . $rattrapage['id_rattrapage'], [
+				'onsubmit' => "return confirm('Voulez-vous vraiment supprimer ce rattrapage ?')",
+			]) ?>
+			<button type="submit" class="btn-action btn-refuse">
+				Supprimer le rattrapage
+			</button>
+			<?= form_close() ?> 
     </div>
     <?php endif; ?>
 </div>

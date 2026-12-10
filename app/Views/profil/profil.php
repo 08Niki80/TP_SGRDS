@@ -61,7 +61,7 @@ MySGRDS | Page Compte
                     <span><?= esc($user['email'] ?? 'email@test.com'); ?></span>
                 </p>
                 <p class="compte-info">
-                    <span><?= esc($user['code'] ?? 'ID12345'); ?></span>
+                    <span><?= esc($user['code_enseignant'] ?? 'ID12345'); ?></span>
                 </p>
             </div>
         </div>
@@ -75,7 +75,9 @@ MySGRDS | Page Compte
         ?>
         <?= anchor('profil/modifier', $iconUser . ' Modifier Profil', ['class' => 'profil-btn profil-btn-primary']) ?>
         <?= anchor('profil/modifier-mot-de-passe', $iconKey . ' Changer mot de passe', ['class' => 'profil-btn profil-btn-secondary']) ?>
-        <?= anchor('deconnecter', $iconLogout . ' Déconnexion', ['class' => 'profil-btn profil-btn-danger']) ?>
+        <?= form_open('deconnecter') ?>
+            <button type="submit" class="profil-btn profil-btn-danger"><?= $iconLogout ?> Déconnexion</button>
+        <?= form_close() ?>
     </div>
 </div>
 

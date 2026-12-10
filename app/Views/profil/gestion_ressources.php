@@ -29,6 +29,7 @@
 </div>
 
 <form method="post" action="<?= site_url('profil/update-ressources') ?>" id="resources-form">
+    <?= csrf_field() ?>
     <ul id="resources-list">
         <!-- Ressources chargées dynamiquement par JS -->
     </ul>

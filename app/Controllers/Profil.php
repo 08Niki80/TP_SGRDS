@@ -2,298 +2,249 @@
 
 namespace App\Controllers;
 
-use App\Controllers\BaseController;
-use App\Models\TeachersModel;
-use App\Models\RessourceModel;
-use App\Controllers\AuthController;
+use App\Services\EnseignantService;
+use App\Services\ProfilService;
+use App\Services\RessourceService;
+
+/**
+ * Contrôleur fin : lit la requête, vérifie l'accès, délègue aux services,
+ * puis choisit la vue ou la redirection.
+ */
 class Profil extends BaseController
 {
+	protected $connexion;
+	protected ProfilService $profilService;
+	protected EnseignantService $enseignantService;
+	protected RessourceService $ressourceService;
 
-    protected $authController;
-    public function __construct()
-    {
-        helper(['form']);
+	public function __construct()
+	{
+		helper(['form']);
 
-        $this->authController = new Auth();
-    }
+		$this->connexion    = new Connexion();
+		$this->profilService     = service('profil');
+		$this->enseignantService = service('enseignant');
+		$this->ressourceService  = service('ressource');
+	}
 
-    public function index()
-    {
-        if ($this->authController->isConnected()) {
-            return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-        }
+	// ------------------------------------------------------------------
+	//  Accès
+	// ------------------------------------------------------------------
 
-        $session = session();
-        $code  = $session->get('code');
-        $model = new TeachersModel();
+	private function redirigerSiNonConnecte()
+	{
+		if ($this->connexion->estConnecte()) {
+			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
+		}
 
-        $user = $model->find($code);
+		return null;
+	}
 
-        $data = [
-            'user'       => $user,
-            'validation' => session()->getFlashdata('validation'),
-            'error'      => session()->getFlashdata('error'),
-            'message'    => session()->getFlashdata('message'),
-        ];
+	private function estDirecteur(): bool
+	{
+		$session = session();
 
-        return view('profil/profil', $data);
-    }
+		return $session->get('connected') && $session->get('fonction') === 'DE';
+	}
 
-    public function edit()
-    {
-        $session = session();
+	private function donneesVueProfil(array $utilisateur): array
+	{
+		return [
+			'user'       => $utilisateur,
+			'validation' => session()->getFlashdata('validation'),
+			'error'      => session()->getFlashdata('error'),
+			'message'    => session()->getFlashdata('message'),
+		];
+	}
 
-        if ($this->authController->isConnected()) {
-            return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-        }
+	// ------------------------------------------------------------------
+	//  Profil
+	// ------------------------------------------------------------------
 
-        $code  = $session->get('code');
-        $model = new TeachersModel();
+	public function index()
+	{
+		if ($redirection = $this->redirigerSiNonConnecte()) {
+			return $redirection;
+		}
 
-        $user = $model->find($code);
+		$utilisateur = $this->profilService->obtenirProfil(session()->get('code'));
 
-        $data = [
-            'user'       => $user,
-            'validation' => session()->getFlashdata('validation'),
-            'error'      => session()->getFlashdata('error'),
-            'message'    => session()->getFlashdata('message'),
-        ];
-        
-        return view('profil/modification', $data);
-    }
-    
-    public function update()
-    {
-        $session = session();
+		return view('profil/profil', $this->donneesVueProfil($utilisateur));
+	}
 
-        if ($this->authController->isConnected()) {
-            return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-        }
+	public function edit()
+	{
+		if ($redirection = $this->redirigerSiNonConnecte()) {
+			return $redirection;
+		}
 
-        $code  = $session->get('code');
-        $model = new TeachersModel();
-        $user  = $model->find($code);
-        
-        $rules = [
-            'nom'   => 'required|max_length[100]',
-            'prenom'=> 'required|max_length[100]',
-            'email' => "required|valid_email|is_unique[enseignant.email,code,{$code}]|max_length[255]",
-        ];
-        
-        $file = $this->request->getFile('photo');
-        $hasPhoto = $file && $file->isValid() && ! $file->hasMoved();
-        
-        if ($hasPhoto) {
-            $rules['photo'] = 'uploaded[photo]'
-                . '|max_size[photo,2048]'
-                . '|is_image[photo]'
-                . '|mime_in[photo,image/jpg,image/jpeg,image/png,image/webp]';
-        }
+		$utilisateur = $this->profilService->obtenirProfil(session()->get('code'));
 
-        if (! $this->validate($rules)) {
-            return redirect()
-                ->to(site_url('profil/modifier'))
-                ->with('validation', $this->validator)
-                ->withInput();
-        }
+		return view('profil/modification', $this->donneesVueProfil($utilisateur));
+	}
 
-        $updateData = [
-            'nom'    => $this->request->getPost('nom'),
-            'prenom' => $this->request->getPost('prenom'),
-            'email'  => $this->request->getPost('email'),
-        ];
+	public function update()
+	{
+		if ($redirection = $this->redirigerSiNonConnecte()) {
+			return $redirection;
+		}
 
-        if ($hasPhoto) {
-            
-            $uploadPath = FCPATH . 'assets/images/profil'; 
+		$session = session();
+		$code    = $session->get('code');
 
-            if (! is_dir($uploadPath)) {
-                mkdir($uploadPath, 0775, true);
-            }
+		$regles = [
+			'nom'    => 'required|max_length[100]',
+			'prenom' => 'required|max_length[100]',
+			'email'  => "required|valid_email|is_unique[enseignant.email,code_enseignant,{$code}]|max_length[255]",
+		];
 
-            $newName = $code . '.' . $file->getExtension();
-            
-            $file->move($uploadPath, $newName, true);
-            
-            $relativePath = 'assets/images/profil/' . $newName;
+		if (! $this->validate($regles)) {
+			return redirect()
+				->to(site_url('profil/modifier'))
+				->with('validation', $this->validator)
+				->withInput();
+		}
 
+		$this->profilService->mettreAJourProfil($code, [
+			'nom'    => $this->request->getPost('nom'),
+			'prenom' => $this->request->getPost('prenom'),
+			'email'  => $this->request->getPost('email'),
+		]);
 
-            $updateData['photo'] = $relativePath;
-            
-            $session->set('photo', $relativePath);
-        }
-        
-        $model->update($code, $updateData);
+		$session->setFlashdata('message', 'Votre profil a été mis à jour avec succès.');
 
-        $session->setFlashdata('message', 'Votre profil a été mis à jour avec succès.');
+		return redirect()->to(site_url('profil'));
+	}
 
-        return redirect()->to(site_url('profil'));
-    }
+	// ------------------------------------------------------------------
+	//  Mot de passe
+	// ------------------------------------------------------------------
 
-    public function change_password()
-    {
-        $session = session();
+	public function changeMotDePasse()
+	{
+		if ($redirection = $this->redirigerSiNonConnecte()) {
+			return $redirection;
+		}
 
-        // Sécurité de base
-        if ($this->authController->isConnected()) {
-            return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-        }
+		return view('profil/modifier_mdp');
+	}
 
-        return view('profil/modifier_mdp');
-    }
+	public function saveMotDePasse()
+	{
+		if ($redirection = $this->redirigerSiNonConnecte()) {
+			return $redirection;
+		}
 
-    public function save_password()
-    {
-        $session = session();
+		$regles = [
+			'current_password' => 'required',
+			'new_password'     => 'required|min_length[8]',
+			'confirm_password' => 'required|matches[new_password]',
+		];
 
-        if ($this->authController->isConnected()) {
-            return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-        }
+		$messages = [
+			'confirm_password' => [
+				'matches' => 'La confirmation ne correspond pas au nouveau mot de passe.',
+			],
+			'new_password' => [
+				'min_length' => 'Le mot de passe doit faire au moins 8 caractères.',
+			],
+		];
 
-        $rules = [
-            'current_password' => 'required',
-            'new_password'     => 'required|min_length[6]',
-            'confirm_password' => 'required|matches[new_password]',
-        ];
+		if (! $this->validate($regles, $messages)) {
+			return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+		}
 
-        $messages = [
-            'confirm_password' => [
-                'matches' => 'La confirmation ne correspond pas au nouveau mot de passe.'
-            ],
-            'new_password' => [
-                'min_length' => 'Le mot de passe doit faire au moins 8 caractères.'
-            ]
-        ];
+		$modifie = $this->profilService->changerMotDePasse(
+			session()->get('code'),
+			$this->request->getPost('current_password'),
+			$this->request->getPost('new_password')
+		);
 
-        if (! $this->validate($rules, $messages)) {
-            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
-        }
+		if (! $modifie) {
+			return redirect()->back()->withInput()->with('error', 'Le mot de passe actuel est incorrect.');
+		}
 
-        $model = new TeachersModel();
-        $code  = $session->get('code');
-        $user  = $model->find($code);
+		return redirect()->to(site_url('profil'))
+						->with('message', 'Votre mot de passe a été modifié avec succès.');
+	}
 
-        $currentPasswordInput = $this->request->getPost('current_password');
+	// ------------------------------------------------------------------
+	//  Création d'enseignant 
+	// ------------------------------------------------------------------
 
-        if (! password_verify($currentPasswordInput, $user['password'])) {
-            return redirect()->back()->withInput()->with('error', 'Le mot de passe actuel est incorrect.');
-        }
+	public function createEnseignant()
+	{
+		if (! $this->estDirecteur()) {
+			return redirect()->to(site_url('profil'));
+		}
 
-        $newPassword = $this->request->getPost('new_password');
-        
-        $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+		return view('profil/creer_enseignant');
+	}
 
-        $model->update($code, ['password' => $hashedPassword]);
+	public function storeEnseignant()
+	{
+		if (! $this->estDirecteur()) {
+			return redirect()->to(site_url('profil'));
+		}
 
-        return redirect()->to(site_url('profil'))
-                         ->with('message', 'Votre mot de passe a été modifié avec succès.');
-    }
+		$regles = [
+			'nom'      => 'required|min_length[2]|max_length[50]',
+			'prenom'   => 'required|min_length[2]|max_length[50]',
+			'email'    => 'required|valid_email|is_unique[enseignant.email]',
+			'username' => 'required|min_length[3]|is_unique[enseignant.code_enseignant]',
+		];
 
-    /**
-     * Affiche le formulaire de création d'enseignant (Réservé DE)
-     */
-    public function create_teacher()
-    {
-        $session = session();
-        
-        // Vérification : Est connecté ET est Directeur d'Études (DE)
-        if (!$session->get('connected') || $session->get('fonction') !== 'DE') {
-            return redirect()->to(site_url('profil'));
-        }
+		if (! $this->validate($regles)) {
+			return view('profil/creer_enseignant', [
+				'validation' => $this->validator,
+			]);
+		}
 
-        helper(['form']);
-        return view('profil/creer_enseignant');
-    }
+		$this->enseignantService->creerEnseignant([
+			'code'   => $this->request->getPost('username'),
+			'nom'    => $this->request->getPost('nom'),
+			'prenom' => $this->request->getPost('prenom'),
+			'email'  => $this->request->getPost('email'),
+		]);
 
-    /**
-     * Traite la création de l'enseignant
-     */
-    public function store_teacher()
-    {
-        $session = session();
+		return redirect()->to(site_url('profil'))
+						->with('message', 'Enseignant créé avec succès (Mdp: ' . EnseignantService::MOT_DE_PASSE_PAR_DEFAUT . ').');
+	}
 
-        // Sécurité
-        if (!$session->get('connected') || $session->get('fonction') !== 'DE') {
-            return redirect()->to(site_url('profil'));
-        }
+	// ------------------------------------------------------------------
+	//  Ressources
+	// ------------------------------------------------------------------
 
-        // Règles de validation (Similaire à l'inscription mais sans password)
-        $rules = [
-            'nom'      => 'required|min_length[2]|max_length[50]',
-            'prenom'   => 'required|min_length[2]|max_length[50]',
-            'email'    => 'required|valid_email|is_unique[enseignant.email]',
-            'username' => 'required|min_length[3]|is_unique[enseignant.code]',
-        ];
+	public function gestionRessources()
+	{
+		if ($redirection = $this->redirigerSiNonConnecte()) {
+			return $redirection;
+		}
 
-        if (! $this->validate($rules)) {
-            return view('profil/creer_enseignant', [
-                'validation' => $this->validator
-            ]);
-        }
+		return view('profil/gestion_ressources', [
+			'teacherResources' => $this->ressourceService->obtenirCodesRessourcesEnseignant(session()->get('code')),
+		]);
+	}
 
-        $model = new TeachersModel();
+	public function updateRessources()
+	{
+		if ($redirection = $this->redirigerSiNonConnecte()) {
+			return $redirection;
+		}
 
-        // Préparation des données
-        $data = [
-            'code'     => $this->request->getPost('username'),
-            'nom'      => $this->request->getPost('nom'),
-            'prenom'   => $this->request->getPost('prenom'),
-            'email'    => $this->request->getPost('email'),
-            'fonction' => 'ENS',
-            'password' => password_hash('changeme123', PASSWORD_DEFAULT),
-        ];
+		$this->ressourceService->mettreAJourRessourcesEnseignant(
+			session()->get('code'),
+			$this->request->getPost('resources') ?? []
+		);
 
-        $model->insert($data);
+		return redirect()->to(site_url('profil/gestion-ressources'))
+						->with('message', 'Ressources mises à jour avec succès.');
+	}
 
-        return redirect()->to(site_url('profil'))->with('message', 'Enseignant créé avec succès (Mdp: changeme123).');
-    }
+	public function getRessourcesParSemestre()
+	{
+		$ressources = $this->ressourceService->obtenirRessourcesParSemestre($this->request->getGet('semester'));
 
-    public function gestionRessources()
-    {
-        $session = session();
-        $teacherCode = $session->get('code');
-
-        $teachersModel = new TeachersModel();
-        $ressourceModel = new RessourceModel();
-
-        // Récupérer les ressources associées à l'enseignant (toutes, pas seulement d'un semestre)
-        $teacherResourcesRaw = $teachersModel->getResourcesByTeacher($teacherCode);
-        $teacherResources = array_column($teacherResourcesRaw, 'coderessource');
-
-        // Envoi des ressources cochées au frontend pour gestion JS  
-        return view('profil/gestion_ressources', [
-            'teacherResources' => $teacherResources
-        ]);
-    }
-
-    public function updateRessources()
-    {
-        $session = session();
-        $teacherCode = $session->get('code');
-        $teachersModel = new TeachersModel();
-        $db = db_connect();
-        
-        $selectedResources = $this->request->getPost('resources') ?? [];
-        
-        // Supprimer anciennes associations
-        $db->table('enseignant_ressource')->where('codeenseignant', $teacherCode)->delete();
-        
-        // Ajouter nouvelles associations sélectionnées
-        foreach ($selectedResources as $resCode) {
-            $teachersModel->addResourceToTeacher($teacherCode, $resCode);
-        }
-        
-        return redirect()->to(site_url('profil/gestion-ressources'))->with('message', 'Ressources mises à jour avec succès.');
-    }
-
-
-    public function getResourcesBySemester()
-    {
-        $semester = $this->request->getGet('semester');
-        $ressourceModel = new RessourceModel();
-
-        $resources = $ressourceModel->getResourcesBySemesterForAjax($semester);
-        return $this->response->setJSON($resources);
-    }
-
+		return $this->response->setJSON($ressources);
+	}
 }

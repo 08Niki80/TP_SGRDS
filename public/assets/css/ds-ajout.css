@@ -82,6 +82,16 @@
     padding-right: 35px;
 }
 
+.duration-group {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.duration-group .form-input {
+	width: 80px;
+}
+
 /* Section Étudiants */
 .students-section .search-input-group {
     position: relative;
@@ -157,6 +167,22 @@
     height: 18px;
     cursor: pointer;
     accent-color: #5ABD89;
+}
+
+.students-table input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+}
+
+/* Formulaires DS et rattrapage : liste complète qui défile, pour que toutes les cases cochées soient envoyées */
+.students-table-scroll {
+	max-height: 460px;
+	overflow-y: auto;
+}
+
+.students-table-scroll thead th {
+	position: sticky;
+	top: 0;
+	background-color: #5ABD89;
 }
 
 /* Pagination dans la section étudiants */

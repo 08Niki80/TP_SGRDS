@@ -82,7 +82,7 @@ INSERT INTO ressource (codeRessource, nomRessource) VALUES
 ('R6.05', 'Developpement avance'),
 ('R6.06', 'Maintenance applicative');
 
--- Insertion des enseignants, mdp = pass123
+-- Insertion des enseignants, mdp =    pass123 
 INSERT INTO enseignant (code, nom, prenom, email, fonction, password) VALUES
 ('de000000', 'Admin', 'De', 'de000000@etu.univ-lehavre.fr', 'DE', '$2y$12$1BXA5fAgqD.xeEc5jVJm4u.TzoSSCx8Iv7Aw08LnQRgAE0qNhBID.'),
 ('lp000001', 'Le Pivert', 'Phillipe', 'lp000001@etu.univ-lehavre.fr', 'ENS', '$2y$12$1BXA5fAgqD.xeEc5jVJm4u.TzoSSCx8Iv7Aw08LnQRgAE0qNhBID.'),
