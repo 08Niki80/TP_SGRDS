@@ -209,12 +209,6 @@ class RattrapageService
 			return false;
 		}
 
-		$dateRattrapage = strtotime($post['date'] ?? '');
-		$dateDs = strtotime($rattrapage['date_ds']);
-		if ($dateRattrapage === false || $dateDs === false || $dateRattrapage <= $dateDs) {
-			return false;
-		}
-
 		$students = $this->etudiantModel->getEtudiantsPaginesParDs($rattrapage['id_ds'], 1000, null);
 		$hasSelectedJustifiedStudent = false;
 		foreach ($students as $student) {
