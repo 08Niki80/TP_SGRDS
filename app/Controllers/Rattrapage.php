@@ -259,4 +259,21 @@ class Rattrapage extends BaseController
 
 		return redirect()->to('rattrapage/detail/' . $id)->with('success', 'Rattrapage modifié avec succès');
 	}
+
+	public function supprimer ($id)
+	{
+		if ($this->connexion->estConnecte()) 
+			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
+		
+		if ($this->connexion->estENS()) 
+			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
+		
+
+		$resultat = $this->rattrapageService->supprimerRattrapage((int) $id);
+
+		if (!$resultat) 
+			return redirect()->to('rattrapage')->with('error', 'Erreur lors de la suppression du rattrapage');
+
+		return redirect()->to('rattrapage')->with('success', 'Rattrapage supprimé avec succès');
+	}
 }

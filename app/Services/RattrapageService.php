@@ -250,4 +250,12 @@ class RattrapageService
 		[$heures, $minutes] = explode(':', $duration);
 		return ((int) $heures * 60) + (int) $minutes;
 	}
+
+	public function supprimerRattrapage(int $id) :bool
+	{
+		if (!$this->rattrapageModel->find($id)) 
+			return false;
+		
+		return $this->rattrapageModel->supprimerRattrapage($id);	
+	}
 }

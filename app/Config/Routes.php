@@ -61,4 +61,5 @@ $routes->get('rattrapage/detail/(:num)', 'Rattrapage::detail/$1');
 $routes->get('rattrapage/modifier/(:num)', 'Rattrapage::modifier/$1');
 $routes->post('rattrapage/modifier/(:num)', 'Rattrapage::update/$1');
 $routes->get('rattrapage/refuser/(:num)', 'Rattrapage::refuser/$1');
+$routes->post('rattrapage/supprimer/(:num)', 'Rattrapage::supprimer/$1');
 
