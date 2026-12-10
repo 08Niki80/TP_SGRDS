@@ -60,7 +60,7 @@ class DsService
 		];
 	}
 
-	public function getDonneesAjout($semester, $perPage, $keyword)
+	public function getDonneesAjout($semester)
 	{
 		$semesters        = $this->semestreModel->getSemestresPourListe();
 		$selectedSemester = array_key_first($semesters) ?? '';
@@ -76,9 +76,7 @@ class DsService
 		$types    = ['MACHINE' => 'Machine', 'PAPIER' => 'Papier', 'ORAL' => 'Oral'];
 
 		return [
-			'keyword'    => $keyword,
-			'students'   => $this->etudiantModel->getEtudiantsPaginesParSemestre($semester, $perPage, $keyword),
-			'pager'      => $this->etudiantModel->pager,
+			'students'   => $this->etudiantModel->getEtudiantsParSemestre($semester),
 			'semesters'  => $semesters,
 			'resources'  => $resources,
 			'teachers'   => $teachers,
@@ -148,7 +146,7 @@ class DsService
 		return ['id_ds' => $dsId];
 	}
 
-	public function getDonneesModification($id, $perPage, $keyword)
+	public function getDonneesModification($id)
 	{
 		$ds = $this->dsModel->getDsAvecDetails($id);
 		if (!$ds) {
@@ -156,24 +154,10 @@ class DsService
 		}
 
 		return [
-			'students'   => $this->etudiantModel->getEtudiantsAvecAbsencePourDsParSemestre($ds['semestre_code'], $id, $perPage, $keyword),
-			'pager'      => $this->etudiantModel->pager,
-			'keyword'    => $keyword,
+			'students'   => $this->etudiantModel->getEtudiantsAvecAbsencePourDsParSemestre($ds['semestre_code'], $id),
 			'ds'         => $ds,
 			'types'      => ['MACHINE' => 'Machine', 'ORAL' => 'Oral', 'PAPIER' => 'Papier'],
 			'validation' => \Config\Services::validation(),
-		];
-	}
-
-	public function getDonneesErreurModification($id, $perPage, $keyword, $validator)
-	{
-		return [
-			'students'   => $this->etudiantModel->getEtudiantsAvecAbsencePourDs($id, $perPage, $keyword),
-			'pager'      => $this->etudiantModel->pager,
-			'keyword'    => $keyword,
-			'ds'         => $this->dsModel->getDsAvecDetails($id),
-			'types'      => ['MACHINE' => 'Machine', 'ORAL' => 'Oral', 'PAPIER' => 'Papier'],
-			'validation' => $validator,
 		];
 	}
 
@@ -264,7 +248,7 @@ class DsService
 
 	public function getEtudiantsParSemestre($semester, $keyword)
 	{
-		return $this->etudiantModel->getEtudiantsParSemestrePourAjax($semester, $keyword);
+		return $this->etudiantModel->getEtudiantsParSemestre($semester, $keyword);
 	}
 
 	/**

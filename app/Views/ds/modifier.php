@@ -49,7 +49,6 @@ MySGRDS | Modifier DS
 					'type' => 'date',
 					'class' => 'form-input',
 					'value' => set_value('date', $ds['date_ds']),
-					'max' => date('Y-m-d'),
 					'required' => true
 				]); ?>
 				<?= validation_show_error('date') ?>
@@ -116,12 +115,11 @@ MySGRDS | Modifier DS
 					type="text" 
 					placeholder="Rechercher un étudiant..." 
 					id="student-search"
-					value="<?= esc($keyword) ?>"
 					onkeyup="filterStudents()"
 				>
 			</div>
 
-			<div class="students-table-container">
+			<div class="students-table-container students-table-scroll">
 				<table class="students-table">
 					<thead>
 						<tr>
@@ -164,10 +162,6 @@ MySGRDS | Modifier DS
 						<?php endforeach; ?>
 					</tbody>
 				</table>
-
-				<div class="pagination-container">
-					<?= $pager->links('default', 'default_full') ?>
-				</div>
 			</div>
 		</div>
 	</div>

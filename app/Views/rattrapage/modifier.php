@@ -133,12 +133,11 @@ MySGRDS | Modifier Rattrapage
 					type="text" 
 					placeholder="Rechercher un étudiant..." 
 					id="student-search"
-					value="<?= esc($keyword) ?>"
 					onkeyup="filterStudents()"
 				>
 			</div>
 
-			<div class="students-table-container">
+			<div class="students-table-container students-table-scroll">
 				<table class="students-table">
 					<thead>
 						<tr>
@@ -186,12 +185,8 @@ MySGRDS | Modifier Rattrapage
 						<?php endif; ?>
 					</tbody>
 				</table>
-				<?= validation_show_error('rattrape') ?>
-
-				<div class="pagination-container">
-					<?= $pager->links('default', 'default_full') ?>
-				</div>
 			</div>
+			<?= validation_show_error('rattrape') ?>
 		</div>
 	</div>
 

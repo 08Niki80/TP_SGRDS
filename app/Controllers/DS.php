@@ -70,11 +70,9 @@ class DS extends BaseController
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		}
 
-		$perPage  = max((int) ($this->request->getGet('perPage') ?? 10), 1);
-		$keyword  = $this->request->getGet('keyword') ?? '';
 		$semester = $this->request->getGet('semester') ?? 'S1';
 
-		$data = $this->dsService->getDonneesAjout($semester, $perPage, $keyword);
+		$data = $this->dsService->getDonneesAjout($semester);
 
 		return view('ds/ajout', $data);
 	}
@@ -119,10 +117,7 @@ class DS extends BaseController
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		}
 
-		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
-		$keyword = $this->request->getGet('keyword') ?? '';
-
-		$data = $this->dsService->getDonneesModification($id, $perPage, $keyword);
+		$data = $this->dsService->getDonneesModification($id);
 		if (!$data) {
 			return redirect()->to('DS')->with('error', 'DS non trouvé');
 		}
@@ -149,9 +144,8 @@ class DS extends BaseController
 		] + $this->reglesHoraire();
 
 		if (!$this->validate($rules) || !$this->controlerHoraire()) {
-			$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
-			$keyword = $this->request->getGet('keyword') ?? '';
-			$data    = $this->dsService->getDonneesErreurModification($id, $perPage, $keyword, $this->validator);
+			$data = $this->dsService->getDonneesModification($id);
+			$data['validation'] = $this->validator;
 
 			return view('ds/modifier', $data);
 		}

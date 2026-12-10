@@ -87,10 +87,7 @@ class Rattrapage extends BaseController
 			return $redirect;
 		}
 
-		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
-		$keyword = $this->request->getGet('keyword') ?? '';
-
-		$data = $this->rattrapageService->getDonneesAjout($idDs, $perPage, $keyword);
+		$data = $this->rattrapageService->getDonneesAjout($idDs);
 		if (!$data) {
 			return redirect()->to('ds')->with('error', 'DS non trouvé');
 		}
@@ -112,9 +109,7 @@ class Rattrapage extends BaseController
 		}
 
 		$post     = $this->request->getPost();
-		$perPage  = max((int) ($this->request->getGet('perPage') ?? 10), 1);
-		$keyword  = $this->request->getGet('keyword') ?? '';
-		$students = $this->rattrapageService->getEtudiantsParDs($idDs, $perPage, $keyword);
+		$students = $this->rattrapageService->getEtudiantsParDs($idDs);
 
 		$justifies = $post['justify'] ?? [];
 		foreach ($students as $student) {
@@ -171,7 +166,6 @@ class Rattrapage extends BaseController
 				'DSInformation' => array_merge($post, ['idDs' => $idDs]),
 				'types'         => self::TYPES,
 				'students'      => $students,
-				'keyword'       => $keyword,
 				'old_justify'   => $post['justify'],
 			]);
 		}
@@ -223,10 +217,7 @@ class Rattrapage extends BaseController
 			return $redirect;
 		}
 
-		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
-		$keyword = $this->request->getGet('keyword') ?? '';
-
-		$data = $this->rattrapageService->getDonneesModification($id, $perPage, $keyword);
+		$data = $this->rattrapageService->getDonneesModification($id);
 		if (!$data) {
 			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
 		}
@@ -243,9 +234,7 @@ class Rattrapage extends BaseController
 			return $redirect;
 		}
 
-		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
-		$keyword = $this->request->getGet('keyword') ?? '';
-		$data = $this->rattrapageService->getDonneesModification($id, $perPage, $keyword);
+		$data = $this->rattrapageService->getDonneesModification($id);
 		if (!$data) {
 			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
 		}
