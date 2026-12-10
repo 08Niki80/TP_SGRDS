@@ -15,50 +15,50 @@ class RattrapageService
 {
 	protected RattrapageModel $rattrapageModel;
 	protected DsModel $dsModel;
-	protected EnseignantModel $teacherModel;
+	protected EnseignantModel $enseignantModel;
 	protected EtudiantModel $etudiantModel;
 	protected SemestreModel $semestreModel;
-	protected RessourceModel $resourceModel;
+	protected RessourceModel $ressourceModel;
 	protected AbsenceModel $absenceModel;
-	protected MailController $emailControl;
+	protected MailController $mailController;
 
 	public function __construct()
 	{
 		$this->rattrapageModel = new RattrapageModel();
 		$this->dsModel         = new DsModel();
-		$this->teacherModel    = new EnseignantModel();
+		$this->enseignantModel    = new EnseignantModel();
 		$this->etudiantModel   = new EtudiantModel();
 		$this->semestreModel   = new SemestreModel();
-		$this->resourceModel   = new RessourceModel();
+		$this->ressourceModel   = new RessourceModel();
 		$this->absenceModel    = new AbsenceModel();
-		$this->emailControl    = new MailController();
+		$this->mailController    = new MailController();
 	}
 
 	public function getRole()
 	{
-		return $this->teacherModel->getRole();
+		return $this->enseignantModel->getRole();
 	}
 
-	public function getListeData(array $filters, int $perPage): array
+	public function getDonneesListe(array $filters, int $perPage): array
 	{
-		$this->rattrapageModel->updateEtatByDate();
+		$this->rattrapageModel->updateEtatParDate();
 
 		return [
-			'rattrapagesList' => $this->rattrapageModel->getPaginatedRattrapages($perPage, $filters),
+			'rattrapagesList' => $this->rattrapageModel->getRattrapagesPagines($perPage, $filters),
 			'pager'           => $this->rattrapageModel->pager,
 			'filters'         => $filters,
-			'semesters'       => $this->semestreModel->getAllSemestersForDropdown(),
-			'resources'       => $this->resourceModel->getAllResourcesForDropdown(),
-			'teachers'        => $this->teacherModel->getAllTeachersForDropdown(),
+			'semesters'       => $this->semestreModel->getSemestresPourListe(),
+			'resources'       => $this->ressourceModel->getRessourcesPourListe(),
+			'teachers'        => $this->enseignantModel->getEnseignantsPourListe(),
 		];
 	}
 
 	public function getDsDetails($idDs): ?array
 	{
-		return $this->dsModel->getDsWithDetails($idDs) ?: null;
+		return $this->dsModel->getDsAvecDetails($idDs) ?: null;
 	}
 
-	public function getAjoutData($idDs, int $perPage, string $keyword): ?array
+	public function getDonneesAjout($idDs, int $perPage, string $keyword): ?array
 	{
 		$ds = $this->getDsDetails($idDs);
 		if (!$ds) {
@@ -76,15 +76,15 @@ class RattrapageService
 				'type'           => $ds['type_exam'],
 				'duration'       => $ds['duree_minutes'],
 			],
-			'students' => $this->etudiantModel->getPaginatedStudentsByDSiD($idDs, $perPage, $keyword),
+			'students' => $this->etudiantModel->getEtudiantsPaginesParDs($idDs, $perPage, $keyword),
 			'pager'    => $this->etudiantModel->pager,
 			'keyword'  => $keyword,
 		];
 	}
 
-	public function getStudentsByDs($idDs, int $perPage, ?string $keyword): array
+	public function getEtudiantsParDs($idDs, int $perPage, ?string $keyword): array
 	{
-		return $this->etudiantModel->getPaginatedStudentsByDSiD($idDs, $perPage, $keyword);
+		return $this->etudiantModel->getEtudiantsPaginesParDs($idDs, $perPage, $keyword);
 	}
 
 	public function creerRattrapage($idDs, array $post, array $dsInfo, array $students): bool
@@ -114,7 +114,7 @@ class RattrapageService
 			$justified    = !empty($student['justifie'])
 				&& (($post['justify'][$codeEtudiant] ?? null) === 'on') ? 1 : 0;
 
-			$this->absenceModel->markForMakeup((int) $idDs, $codeEtudiant, $justified);
+			$this->absenceModel->markPourRattrapage((int) $idDs, $codeEtudiant, $justified);
 
 			if ($justified === 1) {
 				$message = "<p>Bonjour {$student['prenom']} {$student['nom']},</p>"
@@ -128,7 +128,7 @@ class RattrapageService
 					. "<p>Veuillez vous présenter à l'heure indiquée.</p>"
 					. "<p>Cordialement,<br>L'équipe MySGRDS</p>";
 
-				$this->emailControl->sendMail($student['email'], 'Nouveau Rattrapage le ' . $post['date'], $message);
+				$this->mailController->sendMail($student['email'], 'Nouveau Rattrapage le ' . $post['date'], $message);
 			}
 		}
 
@@ -142,17 +142,17 @@ class RattrapageService
 		}
 
 		$this->rattrapageModel->updateEtat($id, 'REFUSE');
-		$rattrapage = $this->rattrapageModel->getRattrapageWithDetails($id);
-		$students   = $this->etudiantModel->getPaginatedStudentsByDSiD($rattrapage['id_ds'], 1000, null);
+		$rattrapage = $this->rattrapageModel->getRattrapageAvecDetails($id);
+		$students   = $this->etudiantModel->getEtudiantsPaginesParDs($rattrapage['id_ds'], 1000, null);
 
 		foreach ($students as $student) {
-			$this->absenceModel->markForMakeup($rattrapage['id_ds'], $student['id'], 0);
+			$this->absenceModel->markPourRattrapage($rattrapage['id_ds'], $student['id'], 0);
 
 			$message = "<p>Bonjour {$student['prenom']} {$student['nom']},</p>"
 				. "<p>Le rattrapage initialement prévu le {$rattrapage['date_rattrapage']} pour le DS du {$rattrapage['date_ds']} a été annulé.</p>"
 				. "<p>Cordialement,<br>L'équipe MySGRDS</p>";
 
-			$this->emailControl->sendMail(
+			$this->mailController->sendMail(
 				$student['email'],
 				'Rattrapage ANNULÉ pour le DS du ' . $rattrapage['date_ds'],
 				$message
@@ -162,31 +162,31 @@ class RattrapageService
 		return true;
 	}
 
-	public function getDetailData($id, int $perPage, string $keyword): ?array
+	public function getDonneesDetail($id, int $perPage, string $keyword): ?array
 	{
-		$rattrapage = $this->rattrapageModel->getRattrapageWithDetails($id);
+		$rattrapage = $this->rattrapageModel->getRattrapageAvecDetails($id);
 		if (!$rattrapage) {
 			return null;
 		}
 
 		return [
 			'rattrapage' => $rattrapage,
-			'students'   => $this->etudiantModel->getPaginatedAbsentStudentsAndRattrapeByDSiD($rattrapage['id_ds'], $perPage, $keyword),
+			'students'   => $this->etudiantModel->getAbsentsEtRattrapesPaginesParDs($rattrapage['id_ds'], $perPage, $keyword),
 			'pager'      => $this->etudiantModel->pager,
 			'keyword'    => $keyword,
 		];
 	}
 
-	public function getModifierData($id, int $perPage, string $keyword): ?array
+	public function getDonneesModification($id, int $perPage, string $keyword): ?array
 	{
-		$rattrapage = $this->rattrapageModel->getRattrapageWithDetails($id);
+		$rattrapage = $this->rattrapageModel->getRattrapageAvecDetails($id);
 		if (!$rattrapage) {
 			return null;
 		}
 
 		return [
 			'rattrapage' => $rattrapage,
-			'students'   => $this->etudiantModel->getPaginatedStudentsByDSiD($rattrapage['id_ds'], $perPage, $keyword),
+			'students'   => $this->etudiantModel->getEtudiantsPaginesParDs($rattrapage['id_ds'], $perPage, $keyword),
 			'pager'      => $this->etudiantModel->pager,
 			'keyword'    => $keyword,
 		];
@@ -197,9 +197,9 @@ class RattrapageService
 		return $this->rattrapageModel->find($id) ?: null;
 	}
 
-	public function getRattrapageWithDetails($id): ?array
+	public function getRattrapageAvecDetails($id): ?array
 	{
-		return $this->rattrapageModel->getRattrapageWithDetails($id) ?: null;
+		return $this->rattrapageModel->getRattrapageAvecDetails($id) ?: null;
 	}
 
 	public function modifierRattrapage($id, array $post, array $rattrapes): bool
@@ -218,14 +218,14 @@ class RattrapageService
 
 		$this->rattrapageModel->updateEtat($id, 'PREVU');
 
-		$rattrapage = $this->rattrapageModel->getRattrapageWithDetails($id);
-		$students   = $this->etudiantModel->getPaginatedStudentsByDSiD($rattrapage['id_ds'], 1000, null);
+		$rattrapage = $this->rattrapageModel->getRattrapageAvecDetails($id);
+		$students   = $this->etudiantModel->getEtudiantsPaginesParDs($rattrapage['id_ds'], 1000, null);
 
 		foreach ($students as $student) {
 			$codeEtudiant = $student['id'];
 			$rattrape     = isset($rattrapes[$codeEtudiant]) ? 1 : 0;
 
-			$this->absenceModel->markForMakeup($rattrapage['id_ds'], $codeEtudiant, $rattrape);
+			$this->absenceModel->markPourRattrapage($rattrapage['id_ds'], $codeEtudiant, $rattrape);
 
 			$message = "<p>Bonjour {$student['prenom']} {$student['nom']},</p>"
 				. "<p>Le rattrapage initialement prévu a été modifié. Voici les nouveaux détails :</p>"
@@ -239,7 +239,7 @@ class RattrapageService
 				. "<p>Veuillez vous présenter à l'heure indiquée.</p>"
 				. "<p>Cordialement,<br>L'équipe MySGRDS</p>";
 
-			$this->emailControl->sendMail($student['email'], 'Modification Rattrapage le ' . $post['date'], $message);
+			$this->mailController->sendMail($student['email'], 'Modification Rattrapage le ' . $post['date'], $message);
 		}
 
 		return true;

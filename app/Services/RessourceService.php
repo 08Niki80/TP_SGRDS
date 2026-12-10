@@ -21,7 +21,7 @@ class RessourceService
 
 	public function obtenirCodesRessourcesEnseignant(string $codeEnseignant): array
 	{
-		$lignes = $this->modeleEnseignant->getResourcesByTeacher($codeEnseignant);
+		$lignes = $this->modeleEnseignant->getRessourcesParEnseignant($codeEnseignant);
 
 		return array_column($lignes, 'code_ressource');
 	}
@@ -36,7 +36,7 @@ class RessourceService
 		->delete();
 
 		foreach (array_unique($codesRessources) as $codeRessource) {
-			$this->modeleEnseignant->addResourceToTeacher($codeEnseignant, $codeRessource);
+			$this->modeleEnseignant->addRessourceEnseignant($codeEnseignant, $codeRessource);
 		}
 
 		$db->transComplete();
@@ -46,6 +46,6 @@ class RessourceService
 
 	public function obtenirRessourcesParSemestre($semestre): array
 	{
-		return $this->modeleRessource->getResourcesBySemesterForAjax($semestre);
+		return $this->modeleRessource->getRessourcesParSemestrePourAjax($semestre);
 	}
 }

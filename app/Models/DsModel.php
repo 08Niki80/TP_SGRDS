@@ -9,6 +9,9 @@ class DsModel extends Model
 	protected $table      = 'ds';
 	protected $primaryKey = 'id_ds';
 
+	public const HEURE_MIN = '08:00';
+	public const HEURE_MAX = '19:00';
+
 	protected $useAutoIncrement = true;
 
 	protected $returnType     = 'array';
@@ -29,20 +32,17 @@ class DsModel extends Model
 	protected bool $allowEmptyInserts = false;
 	protected bool $updateOnlyChanged = true;
 
-	// Dates
 	protected $useTimestamps = false;
 	protected $dateFormat    = 'datetime';
 	protected $createdField  = 'created_at';
 	protected $updatedField  = 'updated_at';
 	protected $deletedField  = 'deleted_at';
 
-	// Validation
 	protected $validationRules      = [];
 	protected $validationMessages   = [];
 	protected $skipValidation       = false;
 	protected $cleanValidationRules = true;
 
-	// Callbacks
 	protected $allowCallbacks = true;
 	protected $beforeInsert   = [];
 	protected $afterInsert    = [];
@@ -101,7 +101,7 @@ class DsModel extends Model
 	/**
 	 * Récupère la liste des DS avec pagination et filtres
 	 */
-	public function getPaginatedDS(int $perPage, array $filters = [])
+	public function getDsPagines(int $perPage, array $filters = [])
 	{
 		$this->select('
 			ds.id_ds,
@@ -123,10 +123,10 @@ class DsModel extends Model
 
 		if (!empty($filters['keyword'])) {
 			$this->groupStart()
-				->like('ressource.nom_ressource', $filters['keyword'], 'both', null, true)
-				->orLike('enseignant.nom', $filters['keyword'], 'both', null, true)
-				->orLike('ressource.code_ressource', $filters['keyword'], 'both', null, true)
-				->groupEnd();
+				 ->like('ressource.nom_ressource', $filters['keyword'], 'both', null, true)
+				 ->orLike('enseignant.nom', $filters['keyword'], 'both', null, true)
+				 ->orLike('ressource.code_ressource', $filters['keyword'], 'both', null, true)
+				 ->groupEnd();
 		}
 
 		if (!empty($filters['resource'])) {
@@ -163,11 +163,12 @@ class DsModel extends Model
 	/**
 	 * Récupère un DS avec tous ses détails
 	 */
-	public function getDsWithDetails(int $id)
+	public function getDsAvecDetails(int $id)
 	{
 		$this->select('
 			ds.id_ds,
 			ds.date_ds,
+			ds.heure_debut,
 			ds.duree_minutes,
 			ds.type_exam,
 			ressource.code_ressource,
@@ -203,6 +204,31 @@ class DsModel extends Model
 		return sprintf('%02d:%02d', $heures, $mins);
 	}
 
+	/**
+	 * Toute l'épreuve (début + durée) doit se dérouler entre 8h et 19h
+	 */
+	public function horaireValide(string $heureDebut, int $dureeMinutes): bool
+	{
+		$debut = $this->enMinutes($heureDebut);
+
+		return $debut >= $this->enMinutes(self::HEURE_MIN)
+			&& $debut + $dureeMinutes <= $this->enMinutes(self::HEURE_MAX);
+	}
+
+	/**
+	 * Un DS ne se saisit qu'une fois commencé : c'est là qu'on connaît les absents
+	 */
+	public function estPasse(string $date, string $heureDebut): bool
+	{
+		return strtotime($date . ' ' . $heureDebut) <= time();
+	}
+
+	private function enMinutes(string $heure): int
+	{
+		[$heures, $minutes] = explode(':', $heure);
+		return (int) $heures * 60 + (int) $minutes;
+	}
+
 	public function setEtat(int $idDs, string $etat)
 	{
 		if (empty($etat) || !is_string($etat)) {
@@ -216,14 +242,14 @@ class DsModel extends Model
 		return $this->update($idDs, ['etat' => $etat]);
 	}
 
-	public function updateEtatByRattrapageDate()
+	public function updateEtatParDateRattrapage()
 	{
 		$now = date('Y-m-d');
 
 		$sqlTermine = "SELECT ds.id_ds
-					FROM ds
-					JOIN rattrapage ON ds.id_rattrapage = rattrapage.id_rattrapage
-					WHERE rattrapage.date_rattrapage < ?";
+					   FROM ds
+					   JOIN rattrapage ON ds.id_rattrapage = rattrapage.id_rattrapage
+					   WHERE rattrapage.date_rattrapage < ?";
 
 		$queryTermine = $this->db->query($sqlTermine, [$now]);
 		$dsTermines = $queryTermine->getResultArray();
@@ -233,9 +259,9 @@ class DsModel extends Model
 		}
 
 		$sqlPrevu = "SELECT ds.id_ds
-					FROM ds
-					JOIN rattrapage ON ds.id_rattrapage = rattrapage.id_rattrapage
-					WHERE rattrapage.date_rattrapage >= ?";
+					 FROM ds
+					 JOIN rattrapage ON ds.id_rattrapage = rattrapage.id_rattrapage
+					 WHERE rattrapage.date_rattrapage >= ?";
 
 		$queryPrevu = $this->db->query($sqlPrevu, [$now]);
 		$dsPrevus = $queryPrevu->getResultArray();
@@ -248,14 +274,14 @@ class DsModel extends Model
 	/**
 	 * Vérifie et corrige les DS sans absences qui ne sont pas en état REFUSE
 	 */
-	public function updateEtatByAbsences()
+	public function updateEtatParAbsences()
 	{
 		$sql = "SELECT ds.id_ds
-				FROM ds 
+				FROM ds
 				LEFT JOIN absence ON absence.id_ds = ds.id_ds
-				WHERE ds.etat != 'REFUSE' 
+				WHERE ds.etat != 'REFUSE'
 				AND ds.etat IS NOT NULL
-				GROUP BY ds.id_ds 
+				GROUP BY ds.id_ds
 				HAVING COUNT(absence.id_ds) = 0";
 
 		$query = $this->db->query($sql);
