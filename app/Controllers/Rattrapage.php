@@ -125,6 +125,20 @@ class Rattrapage extends BaseController
 			}
 		}
 
+		$hasSelectedJustifiedStudent = false;
+		foreach ($students as $student) {
+			$studentId = $student['id'];
+			if (!empty($student['justifie']) && ($post['justify'][$studentId] ?? null) === 'on') {
+				$hasSelectedJustifiedStudent = true;
+				break;
+			}
+		}
+
+		if (!$hasSelectedJustifiedStudent) {
+			$validation->setError('justify', 'Veuillez sélectionner au moins un étudiant avec une justification valide.');
+			$isValid = false;
+		}
+
 		if (!$isValid) {
 			return view('rattrapage/ajout', [
 				'validation'    => $validation,

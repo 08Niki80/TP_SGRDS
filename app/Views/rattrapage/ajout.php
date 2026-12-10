@@ -182,6 +182,7 @@ MySGRDS | Ajouter Rattrapage
 
                     </tbody>
                 </table>
+                <?= validation_show_error('justify') ?>
                 <div class="pagination-container">
                     <?php if (isset($pager)): ?>
                         <?= $pager->links('default', 'default_full') ?>
