@@ -50,6 +50,7 @@ class RattrapageService
 			'semesters'       => $this->semestreModel->getSemestresPourListe(),
 			'resources'       => $this->ressourceModel->getRessourcesPourListe(),
 			'teachers'        => $this->enseignantModel->getEnseignantsPourListe(),
+			'etats'           => RattrapageModel::ETATS,
 		];
 	}
 

@@ -6,6 +6,13 @@ use CodeIgniter\Model;
 
 class RattrapageModel extends Model
 {
+	public const ETATS = [
+		'PREVU'      => 'Prévu',
+		'REFUSE'     => 'Annulé',
+		'TERMINE'    => 'Terminé',
+		'EN ATTENTE' => 'En attente',
+	];
+
 	protected $table      = 'rattrapage';
 	protected $primaryKey = 'id_rattrapage';
 
@@ -143,6 +150,27 @@ class RattrapageModel extends Model
 
 		if (!empty($filters['date_fin'])) {
 			$this->where('rattrapage.date_rattrapage <=', $filters['date_fin']);
+		}
+
+		if (!empty($filters['etat'])) {
+			$this->where('rattrapage.etat', $filters['etat']);
+		}
+
+		if (!empty($filters['student'])) {
+			// rattrapages auxquels l'étudiant est convoqué (mail_envoye = sélectionné pour le rattrapage)
+			$etudiant = $filters['student'];
+			$this->whereIn('rattrapage.id_rattrapage', static function ($builder) use ($etudiant) {
+				return $builder->select('ds.id_rattrapage')
+					->from('ds')
+					->join('absence', 'absence.id_ds = ds.id_ds')
+					->join('etudiant', 'etudiant.code_etudiant = absence.code_etudiant')
+					->where('absence.mail_envoye', true)
+					->groupStart()
+						->like('etudiant.nom', $etudiant, 'both', null, true)
+						->orLike('etudiant.prenom', $etudiant, 'both', null, true)
+						->orLike('etudiant.code_etudiant', $etudiant, 'both', null, true)
+					->groupEnd();
+			});
 		}
 
 		$this->groupBy('rattrapage.id_rattrapage, enseignant.code_enseignant, semestre.id_semestre');

@@ -27,6 +27,7 @@ class DsModel extends Model
 		'code_ressource',
 		'code_enseignant',
 		'id_rattrapage',
+		'commentaire',
 	];
 
 	protected bool $allowEmptyInserts = false;
@@ -173,6 +174,7 @@ class DsModel extends Model
 			ds.type_exam,
 			ds.etat,
 			ds.id_rattrapage,
+			ds.commentaire,
 			ressource.code_ressource,
 			ressource.nom_ressource,
 			enseignant.code_enseignant as enseignant_code,

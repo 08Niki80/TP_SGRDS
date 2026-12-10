@@ -199,7 +199,13 @@ class DS extends BaseController
 			return redirect()->to('ds/detail/' . $id)->with('error', 'Un rattrapage est déjà programmé pour ce DS.');
 		}
 
-		if ($this->dsService->refuserRattrapage($id)) {
+		if (!$this->validate(['commentaire' => 'permit_empty|max_length[500]'])) {
+			return redirect()->to('ds/detail/' . $id)->with('error', 'Le commentaire ne doit pas dépasser 500 caractères.');
+		}
+
+		$commentaire = trim((string) $this->request->getPost('commentaire'));
+
+		if ($this->dsService->refuserRattrapage($id, $commentaire)) {
 			return redirect()->to('ds')->with('success', 'Rattrapage refusé avec succès. État du DS mis à jour.');
 		}
 

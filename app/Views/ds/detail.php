@@ -65,6 +65,13 @@ MySGRDS | Visionner DS
 				<label>Durée de l'évaluation</label>
 				<div class="info-value"><?= esc($ds['duree_formatee']) ?></div>
 			</div>
+
+			<?php if ($ds['etat'] === 'REFUSE' && !empty($ds['commentaire'])): ?>
+			<div class="info-group">
+				<label>Motif du refus de rattrapage</label>
+				<div class="info-value info-value-long"><?= esc($ds['commentaire']) ?></div>
+			</div>
+			<?php endif; ?>
 		</div>
 
 		<!-- Colonne droite: Étudiants -->
@@ -139,7 +146,13 @@ MySGRDS | Visionner DS
 		</div>
 	<?php elseif ($role === 'ENS' && $ds['enseignant_code'] === session()->get('code')): ?>
 		<div class="action-buttons">
-			<?= form_open('ds/refuser/' . $ds['id_ds']) ?>
+			<?= form_open('ds/refuser/' . $ds['id_ds'], ['class' => 'refus-form']) ?>
+			<?= form_textarea([
+				'name'        => 'commentaire',
+				'rows'        => 2,
+				'maxlength'   => 500,
+				'placeholder' => 'Commentaire (facultatif)',
+			]) ?>
 			<button type="submit" class="btn-action btn-refuse">
 				<span class="btn-icon">✕</span> Refuser le rattrapage
 			</button>

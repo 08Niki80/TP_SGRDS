@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
+use App\Models\RattrapageModel;
 
 class Rattrapage extends BaseController
 {
@@ -109,7 +110,14 @@ class Rattrapage extends BaseController
 			'teacher'    => $this->request->getGet('teacher') ?? '',
 			'date_debut' => $this->request->getGet('date_debut') ?? '',
 			'date_fin'   => $this->request->getGet('date_fin') ?? '',
+			'etat'       => $this->request->getGet('etat') ?? '',
+			'student'    => trim($this->request->getGet('student') ?? ''),
 		];
+
+		// liste blanche : un état inconnu est ignoré
+		if (!array_key_exists($filters['etat'], RattrapageModel::ETATS)) {
+			$filters['etat'] = '';
+		}
 
 		$data = $this->rattrapageService->getDonneesListe($filters, $perPage);
 

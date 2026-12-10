@@ -216,14 +216,17 @@ class DsService
 		return $this->dsModel->supprimerDs($id);	
 	}
 
-	public function refuserRattrapage($id)
+	public function refuserRattrapage($id, string $commentaire = '')
 	{
 		$ds = $this->dsModel->find($id);
 		if (!$ds) {
 			return null;
 		}
 
-		return $this->dsModel->setEtat($id, 'REFUSE');
+		return $this->dsModel->majDs($id, [
+			'etat'        => 'REFUSE',
+			'commentaire' => $commentaire !== '' ? $commentaire : null,
+		]);
 	}
 
 	public function getRessourcesParSemestre($semester)

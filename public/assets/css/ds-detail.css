@@ -204,6 +204,26 @@
     margin-top: 20px;
 }
 
+/* Refus du rattrapage : commentaire au-dessus du bouton */
+.refus-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* le bouton Valider reste à la hauteur du bouton Refuser */
+.refus-form + .btn-action {
+    align-self: flex-end;
+}
+
+.refus-form textarea {
+    padding: 8px 10px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-family: inherit;
+    resize: vertical;
+}
+
 /* Alerts */
 .alert {
     padding: 15px 20px;

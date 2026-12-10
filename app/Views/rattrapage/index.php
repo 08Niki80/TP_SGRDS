@@ -24,7 +24,11 @@ MySGRDS | Rattrapage
             <div class="search-box">
                 <input type="text" name="keyword" placeholder="Rechercher" value="<?= esc($filters['keyword'] ?? '') ?>">
             </div>
-            
+
+            <div class="search-box">
+                <input type="text" name="student" placeholder="Étudiant (nom ou code)" value="<?= esc($filters['student'] ?? '') ?>">
+            </div>
+
             <div class="date-filters">
                 <label>Debut :</label>
                 <input type="date" name="date_debut" value="<?= esc($filters['date_debut'] ?? '') ?>">
@@ -51,6 +55,13 @@ MySGRDS | Rattrapage
                     <option value="">Enseignant</option>
                     <?php foreach ($teachers as $code => $nomComplet): ?>
                         <option value="<?= esc($code) ?>" <?= ($filters['teacher'] ?? '') === $code ? 'selected' : '' ?>><?= esc($nomComplet) ?></option>
+                    <?php endforeach; ?>
+                </select>
+
+                <select name="etat" class="filter-select">
+                    <option value="">État</option>
+                    <?php foreach ($etats as $code => $libelle): ?>
+                        <option value="<?= esc($code) ?>" <?= ($filters['etat'] ?? '') === $code ? 'selected' : '' ?>><?= esc($libelle) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
