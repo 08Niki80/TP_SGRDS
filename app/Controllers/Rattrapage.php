@@ -115,6 +115,11 @@ class Rattrapage extends BaseController
 		$validation->setRules($rules);
 		$isValid = $validation->run($post);
 
+		if ($isValid && $post['date'] <= $dsInfo['date_ds']) {
+			$validation->setError('date', 'La date du rattrapage doit être postérieure à celle du DS.');
+			$isValid = false;
+		}
+
 		foreach ($post['justify'] as $val) 
 		{
 			if (!in_array($val, ['on', 'off'], true)) 
