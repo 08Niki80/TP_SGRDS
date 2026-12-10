@@ -42,6 +42,24 @@ class Rattrapage extends BaseController
 		return null;
 	}
 
+	private function regleSalle(): string
+	{
+		$type   = (string) $this->request->getPost('type');
+		$salles = self::SALLES_PAR_TYPE[$type] ?? [];
+
+		return 'required|in_list[' . implode(',', $salles) . ']';
+	}
+
+	private function verifierDateRattrapage($validation, string $date, string $dateDs): bool
+	{
+		if (strtotime($date) <= strtotime($dateDs)) {
+			$validation->setError('date', 'La date du rattrapage doit être postérieure à celle du DS.');
+			return false;
+		}
+
+		return true;
+	}
+
 	public function index()
 	{
 		if ($redirect = $this->verifAcces()) {
@@ -106,9 +124,6 @@ class Rattrapage extends BaseController
 		}
 		$post['justify'] = $justifies;
 
-		$type = (string) $this->request->getPost('type');
-		$sallesAutorisees = self::SALLES_PAR_TYPE[$type] ?? [];
-
 		$rules = [
 			'semester' => 'required|in_list[' . $dsInfo['semestre_code'] . ']',
 			'resource' => 'required|in_list[' . $dsInfo['code_ressource'] . ' ' . $dsInfo['nom_ressource'] . ']',
@@ -117,17 +132,14 @@ class Rattrapage extends BaseController
 			'hour'     => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
 			'type'     => 'required|in_list[MACHINE,PAPIER,ORAL]',
 			'duration' => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
-			'room'     => 'required|in_list[' . implode(',', $sallesAutorisees) . ']',		
+			'room'     => $this->regleSalle(),
 		];
 
 		$validation = \Config\Services::validation();
 		$validation->setRules($rules);
 		$isValid = $validation->run($post);
 
-		if ($isValid && $post['date'] <= $dsInfo['date_ds']) {
-			$validation->setError('date', 'La date du rattrapage doit être postérieure à celle du DS.');
-			$isValid = false;
-		}
+		$isValid = $isValid && $this->verifierDateRattrapage($validation, $post['date'], $dsInfo['date_ds']);
 
 		foreach ($post['justify'] as $val) 
 		{
@@ -238,15 +250,12 @@ class Rattrapage extends BaseController
 			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
 		}
 
-		$type = (string) $this->request->getPost('type');
-		$sallesAutorisees = self::SALLES_PAR_TYPE[$type] ?? [];
-
 		$rules = [
 			'date'     => 'required|valid_date',
 			'hour'     => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
 			'type'     => 'required|in_list[MACHINE,PAPIER,ORAL]',
 			'duration' => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
-			'room'     => 'required|in_list[' . implode(',', $sallesAutorisees) . ']',		
+			'room'     => $this->regleSalle(),
 		];
 
 		$post = $this->request->getPost();
@@ -259,10 +268,7 @@ class Rattrapage extends BaseController
 		$validation->setRules($rules);
 		$isValid = $validation->run($post);
 
-		if ($isValid && $post['date'] <= $data['rattrapage']['date_ds']) {
-			$validation->setError('date', 'La date du rattrapage doit être postérieure à celle du DS.');
-			$isValid = false;
-		}
+		$isValid = $isValid && $this->verifierDateRattrapage($validation, $post['date'], $data['rattrapage']['date_ds']);
 
 		$hasSelectedJustifiedStudent = false;
 		foreach ($data['students'] as $student) {
