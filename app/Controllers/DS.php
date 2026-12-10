@@ -166,10 +166,10 @@ class DS extends BaseController
 
 	public function supprimer ($id)
 	{
-		if ($this->authController->estConnecte()) 
+		if ($this->connexion->estConnecte()) 
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		
-		if ($this->authController->estDE()) 
+		if ($this->connexion->estDE()) 
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		
 
