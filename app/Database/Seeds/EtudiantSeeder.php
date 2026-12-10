@@ -8,7 +8,6 @@ class EtudiantSeeder extends Seeder
 {
     public function run()
     {
-        // [code, nom, prenom, classe, id_semestre]
         $etudiants = [
             // Semestre 1
             ['ma000001', 'Martin',      'Alice',     'A1', 1],
@@ -21,6 +20,8 @@ class EtudiantSeeder extends Seeder
             ['ph000008', 'Petit',       'Hugo',      'A2', 1],
             ['li000009', 'Leroy',       'Isabelle',  'B2', 1],
             ['cj000010', 'Carpentier',  'Julien',    'A2', 1],
+			['dl240416', 'Descourtis',      'Laurent',     'B2', 1],
+
             // Semestre 3
             ['dl000011', 'Delacroix',   'Laura',     'E1', 3],
             ['vt000012', 'Vuitton',     'Thomas',    'E1', 3],
@@ -32,6 +33,7 @@ class EtudiantSeeder extends Seeder
             ['md000018', 'Martel',      'David',     'F2', 3],
             ['hp000019', 'Hubert',      'Paul',      'G2', 3],
             ['nf000020', 'Nicolas',     'Fanny',     'E2', 3],
+
             // Semestre 5
             ['kr000021', 'Klein',       'Raphael',   'K1', 5],
             ['ls000022', 'Leroux',      'Sophie',    'K2', 5],
@@ -46,14 +48,20 @@ class EtudiantSeeder extends Seeder
         ];
 
         $data = [];
-        foreach ($etudiants as [$code, $nom, $prenom, $classe, $semestre]) {
+
+        foreach ($etudiants as [$code, $nom, $prenom, $classe, $semestre]) 
+		{
+            $identifiantEmail = strtolower(
+                str_replace('é', 'e', $prenom . '.' . $nom)
+            );
+
             $data[] = [
-                'code_etudiant'        => $code,
-                'nom'         => $nom,
-                'prenom'      => $prenom,
-                'email'       => $code . '@etu.univ-lehavre.fr',
-                'classe'      => $classe,
-                'id_semestre' => $semestre,
+                'code_etudiant' => $code,
+                'nom'           => $nom,
+                'prenom'        => $prenom,
+                'email'         => $identifiantEmail . '@etu.univ-lehavre.fr',
+                'classe'        => $classe,
+                'id_semestre'   => $semestre,
             ];
         }
 

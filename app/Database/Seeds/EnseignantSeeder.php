@@ -21,15 +21,20 @@ class EnseignantSeeder extends Seeder
 			['gq000006', 'Griette',    'Quentin',    'ENS'],
 			['lq000007', 'Laffeach',   'Quentin',    'ENS'],
 			['nl000008', 'Nivet',      'Laurence',   'ENS'],
+			['ll240582', 'Leprevost',   'Lucas',     'ENS'],
 		];
 
-		$data = [];
-		foreach ($enseignants as [$code, $nom, $prenom, $fonction]) {
+		foreach ($enseignants as [$code, $nom, $prenom, $fonction]) 
+		{
+            $identifiantEmail = strtolower(
+                str_replace('é', 'e', $prenom . '.' . $nom)
+            );
+
 			$data[] = [
 				'code_enseignant'     => $code,
 				'nom'      => $nom,
 				'prenom'   => $prenom,
-				'email'    => $code . '@etu.univ-lehavre.fr',
+				'email'    => $identifiantEmail. '@etu.univ-lehavre.fr',
 				'fonction' => $fonction,
 				'password' => $hash,
 			];
