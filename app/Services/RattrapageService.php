@@ -58,7 +58,7 @@ class RattrapageService
 		return $this->dsModel->getDsAvecDetails($idDs) ?: null;
 	}
 
-	public function getDonneesAjout($idDs): ?array
+	public function getDonneesAjout($idDs, int $perPage, string $keyword): ?array
 	{
 		$ds = $this->getDsDetails($idDs);
 		if (!$ds) {
@@ -76,13 +76,15 @@ class RattrapageService
 				'type'           => $ds['type_exam'],
 				'duration'       => $ds['duree_minutes'],
 			],
-			'students' => $this->etudiantModel->getEtudiantsParDs($idDs),
+			'students' => $this->etudiantModel->getEtudiantsPaginesParDs($idDs, $perPage, $keyword),
+			'pager'    => $this->etudiantModel->pager,
+			'keyword'  => $keyword,
 		];
 	}
 
-	public function getEtudiantsParDs($idDs): array
+	public function getEtudiantsParDs($idDs, int $perPage, ?string $keyword): array
 	{
-		return $this->etudiantModel->getEtudiantsParDs($idDs);
+		return $this->etudiantModel->getEtudiantsPaginesParDs($idDs, $perPage, $keyword);
 	}
 
 	public function creerRattrapage($idDs, array $post, array $dsInfo, array $students): bool
@@ -141,7 +143,7 @@ class RattrapageService
 
 		$this->rattrapageModel->updateEtat($id, 'REFUSE');
 		$rattrapage = $this->rattrapageModel->getRattrapageAvecDetails($id);
-		$students   = $this->etudiantModel->getEtudiantsParDs($rattrapage['id_ds']);
+		$students   = $this->etudiantModel->getEtudiantsPaginesParDs($rattrapage['id_ds'], 1000, null);
 
 		foreach ($students as $student) {
 			$this->absenceModel->markPourRattrapage($rattrapage['id_ds'], $student['id'], 0);
@@ -175,7 +177,7 @@ class RattrapageService
 		];
 	}
 
-	public function getDonneesModification($id): ?array
+	public function getDonneesModification($id, int $perPage, string $keyword): ?array
 	{
 		$rattrapage = $this->rattrapageModel->getRattrapageAvecDetails($id);
 		if (!$rattrapage) {
@@ -184,7 +186,9 @@ class RattrapageService
 
 		return [
 			'rattrapage' => $rattrapage,
-			'students'   => $this->etudiantModel->getEtudiantsParDs($rattrapage['id_ds']),
+			'students'   => $this->etudiantModel->getEtudiantsPaginesParDs($rattrapage['id_ds'], $perPage, $keyword),
+			'pager'      => $this->etudiantModel->pager,
+			'keyword'    => $keyword,
 		];
 	}
 
@@ -205,7 +209,7 @@ class RattrapageService
 			return false;
 		}
 
-		$students = $this->etudiantModel->getEtudiantsParDs($rattrapage['id_ds']);
+		$students = $this->etudiantModel->getEtudiantsPaginesParDs($rattrapage['id_ds'], 1000, null);
 		$hasSelectedJustifiedStudent = false;
 		foreach ($students as $student) {
 			if (!empty($student['justifie']) && (($rattrapes[$student['id']] ?? null) === '1')) {
@@ -262,26 +266,54 @@ class RattrapageService
 		return true;
 	}
 
-	public function verifierHoraire(string $heure, string $duree): array
-	{
-		$minutes = $this->dureeEnMinutes($duree);
-
-		if ($minutes === 0) {
-			return ['duration' => 'La durée doit être supérieure à 0.'];
-		}
-
-		if (!$this->dsModel->horaireValide($heure, $minutes)) {
-			return ['hour' => 'Le rattrapage doit se dérouler entièrement entre '
-				. DsModel::HEURE_MIN . ' et ' . DsModel::HEURE_MAX . ' (début + durée).'];
-		}
-
-		return [];
-	}
-
 	private function dureeEnMinutes(string $duration): int
 	{
-		[$heures, $minutes] = explode(':', $duration);
+		return $this->heureEnMinutes($duration);
+	}
+
+	private function heureEnMinutes(string $heure): int
+	{
+		[$heures, $minutes] = explode(':', $heure);
 		return ((int) $heures * 60) + (int) $minutes;
+	}
+
+	private function minutesEnHeure(int $minutes): string
+	{
+		return sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
+	}
+
+	public function getConflitsRattrapage(array $students, array $codesSelectionnes, string $date, string $heure, string $duree, ?int $exclureId = null): array
+	{
+		$debut   = $this->heureEnMinutes($heure);
+		$fin     = $debut + $this->dureeEnMinutes($duree);
+		$erreurs = [];
+
+		foreach ($students as $student) {
+			if (!in_array($student['id'], $codesSelectionnes, true)) {
+				continue;
+			}
+
+			$autres = $this->rattrapageModel->getRattrapagesEtudiantParDate($student['id'], $date, $exclureId);
+
+			foreach ($autres as $autre) {
+				$autreDebut = $this->heureEnMinutes($autre['heure_debut']);
+				$autreFin   = $autreDebut + (int) $autre['duree_minutes'];
+
+				if ($debut < $autreFin && $autreDebut < $fin) {
+					$erreurs[] = sprintf(
+						'%s %s a déjà un rattrapage le %s de %s à %s.',
+						strtoupper($student['nom']),
+						ucfirst($student['prenom']),
+						date('d/m/Y', strtotime($date)),
+						$this->minutesEnHeure($autreDebut),
+						$this->minutesEnHeure($autreFin)
+					);
+					break;
+				}
+			}
+		}
+
+		return $erreurs;
 	}
 
 	public function supprimerRattrapage(int $id) :bool

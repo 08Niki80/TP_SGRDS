@@ -172,6 +172,21 @@ class Rattrapage extends BaseController
 			$isValid = false;
 		}
 
+		if ($isValid) {
+			$codes = [];
+			foreach ($students as $student) {
+				if (!empty($student['justifie']) && ($post['justify'][$student['id']] ?? null) === 'on') {
+					$codes[] = $student['id'];
+				}
+			}
+
+			$conflits = $this->rattrapageService->getConflitsRattrapage($students, $codes, $post['date'], $post['hour'], $post['duration']);
+			if ($conflits) {
+				$validation->setError('justify', implode(' ', $conflits));
+				$isValid = false;
+			}
+		}
+
 		if (!$isValid) {
 			$viewData = $this->rattrapageService->getDonneesAjout($idDs);
 			$viewData['validation'] = $validation;
@@ -285,6 +300,21 @@ class Rattrapage extends BaseController
 		if (!$hasSelectedJustifiedStudent) {
 			$validation->setError('rattrape', 'Veuillez sélectionner au moins un étudiant avec une justification valide.');
 			$isValid = false;
+		}
+
+		if ($isValid) {
+			$codes = [];
+			foreach ($data['students'] as $student) {
+				if (!empty($student['justifie']) && (($rattrapes[$student['id']] ?? null) === '1')) {
+					$codes[] = $student['id'];
+				}
+			}
+
+			$conflits = $this->rattrapageService->getConflitsRattrapage($data['students'], $codes, $post['date'], $post['hour'], $post['duration'], (int) $id);
+			if ($conflits) {
+				$validation->setError('rattrape', implode(' ', $conflits));
+				$isValid = false;
+			}
 		}
 
 		if (!$isValid) {

@@ -194,6 +194,29 @@ class RattrapageModel extends Model
 	}
 
 	/**
+	 * Rattrapages non refusés auxquels un étudiant est convoqué à une date donnée.
+	 */
+	public function getRattrapagesEtudiantParDate(string $codeEtudiant, string $date, ?int $exclureId = null): array
+	{
+		$builder = $this->db->table('rattrapage r')
+			->select('r.id_rattrapage, r.heure_debut, r.duree_minutes')
+			->join('ds', 'ds.id_rattrapage = r.id_rattrapage')
+			->join('absence a', 'a.id_ds = ds.id_ds')
+			->where('a.code_etudiant', $codeEtudiant)
+			->where('a.mail_envoye', true)
+			->where('r.etat !=', 'REFUSE')
+			->where('r.heure_debut IS NOT NULL', null, false)
+			->where('r.date_rattrapage >=', $date . ' 00:00:00')
+			->where('r.date_rattrapage <', date('Y-m-d', strtotime($date . ' +1 day')) . ' 00:00:00');
+
+		if ($exclureId !== null) {
+			$builder->where('r.id_rattrapage !=', $exclureId);
+		}
+
+		return $builder->get()->getResultArray();
+	}
+
+	/**
 	 * Met à jour l'état d'un rattrapage
 	 */
 	public function updateEtat(int $id, string $etat)
