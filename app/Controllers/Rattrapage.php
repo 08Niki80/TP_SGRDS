@@ -42,6 +42,18 @@ class Rattrapage extends BaseController
 		return null;
 	}
 
+	/**
+	 * Seul l'enseignant attitré au DS (ou au rattrapage) peut le gérer, pas un collègue
+	 */
+	private function verifAttitre(string $codeEnseignant, string $retour)
+	{
+		if ($codeEnseignant !== session()->get('code')) {
+			return redirect()->to($retour)->with('error', 'Seul l\'enseignant attitré peut gérer ce rattrapage.');
+		}
+
+		return null;
+	}
+
 	private function regleSalle(): string
 	{
 		$type   = (string) $this->request->getPost('type');
@@ -102,6 +114,9 @@ class Rattrapage extends BaseController
 		if (!$data) {
 			return redirect()->to('ds')->with('error', 'DS non trouvé');
 		}
+		if ($redirect = $this->verifAttitre($data['DSInformation']['codeEnseignant'], 'ds/detail/' . $idDs)) {
+			return $redirect;
+		}
 
 		$data['types'] = self::TYPES;
 
@@ -117,6 +132,9 @@ class Rattrapage extends BaseController
 		$dsInfo = $this->rattrapageService->getDsDetails($idDs);
 		if (!$dsInfo) {
 			return redirect()->to('ds')->with('error', 'DS non trouvé');
+		}
+		if ($redirect = $this->verifAttitre($dsInfo['enseignant_code'], 'ds/detail/' . $idDs)) {
+			return $redirect;
 		}
 
 		$post     = $this->request->getPost();
@@ -216,9 +234,15 @@ class Rattrapage extends BaseController
 			return redirect()->to('rattrapage')->with('error', 'ID du rattrapage non spécifié');
 		}
 
-		if (!$this->rattrapageService->refuserRattrapage($id)) {
+		$rattrapage = $this->rattrapageService->findRattrapage($id);
+		if (!$rattrapage) {
 			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
 		}
+		if ($redirect = $this->verifAttitre($rattrapage['code_enseignant'], 'rattrapage/detail/' . $id)) {
+			return $redirect;
+		}
+
+		$this->rattrapageService->refuserRattrapage($id);
 
 		return redirect()->to('rattrapage')->with('success', 'Rattrapage annulé avec succès.');
 	}
@@ -250,6 +274,9 @@ class Rattrapage extends BaseController
 		if (!$data) {
 			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
 		}
+		if ($redirect = $this->verifAttitre($data['rattrapage']['code_enseignant'], 'rattrapage/detail/' . $id)) {
+			return $redirect;
+		}
 
 		$data['types']      = self::TYPES;
 		$data['validation'] = \Config\Services::validation();
@@ -266,6 +293,9 @@ class Rattrapage extends BaseController
 		$data = $this->rattrapageService->getDonneesModification($id);
 		if (!$data) {
 			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
+		}
+		if ($redirect = $this->verifAttitre($data['rattrapage']['code_enseignant'], 'rattrapage/detail/' . $id)) {
+			return $redirect;
 		}
 
 		$rules = [
@@ -334,12 +364,17 @@ class Rattrapage extends BaseController
 
 	public function supprimer ($id)
 	{
-		if ($this->connexion->estConnecte()) 
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		
-		if ($this->connexion->estENS()) 
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		
+		if ($redirect = $this->verifAcces(true)) {
+			return $redirect;
+		}
+
+		$rattrapage = $this->rattrapageService->findRattrapage($id);
+		if (!$rattrapage) {
+			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
+		}
+		if ($redirect = $this->verifAttitre($rattrapage['code_enseignant'], 'rattrapage/detail/' . $id)) {
+			return $redirect;
+		}
 
 		$resultat = $this->rattrapageService->supprimerRattrapage((int) $id);
 

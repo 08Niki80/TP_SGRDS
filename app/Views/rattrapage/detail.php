@@ -148,7 +148,7 @@ MySGRDS | Visionner Rattrapage
     </div>
 
     <!-- Bouton d'action -->
-    <?php if (session()->get('fonction') === 'ENS'): ?>
+    <?php if (session()->get('fonction') === 'ENS' && $rattrapage['code_enseignant'] === session()->get('code')): ?>
     <div class="action-buttons">
         <a href="<?= base_url('rattrapage/modifier/' . $rattrapage['id_rattrapage']) ?>" class="btn-action btn-validate">
             <span class="btn-icon">✎</span> Modifier le rattrapage

@@ -131,7 +131,7 @@ MySGRDS | Visionner DS
 
 	<?php $role = session()->get('fonction');?>
 	<!-- Boutons d'action -->
-	<?php if ($role === 'ENS'): ?>
+	<?php if ($role === 'ENS' && $ds['enseignant_code'] === session()->get('code')): ?>
 		<div class="action-buttons">
 			<a href="<?= base_url('ds/refuser/' . $ds['id_ds']) ?>" class="btn-action btn-refuse">
 				<span class="btn-icon">✕</span> Refuser le rattrapage

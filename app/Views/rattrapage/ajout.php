@@ -19,7 +19,6 @@ MySGRDS | Ajouter Rattrapage
 
 <div class="ds-ajout-container">
 	<?php echo form_open('rattrapage/sauvegarder/' . $DSInformation['idDs']); ?>
-	<?php echo form_hidden('codeEnseignant', $DSInformation['codeEnseignant']); ?>
 	
 	<div class="ds-ajout-layout">
 		<!-- Colonne gauche: Évaluation -->

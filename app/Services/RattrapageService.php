@@ -89,7 +89,7 @@ class RattrapageService
 	{
 		$data = [
 			'id_semestre'     => $dsInfo['id_semestre'],
-			'code_enseignant' => $post['codeEnseignant'],
+			'code_enseignant' => $dsInfo['enseignant_code'],
 			'date_rattrapage' => $post['date'],
 			'duree_minutes'   => $this->dureeEnMinutes($post['duration']),
 			'heure_debut'     => $post['hour'],
