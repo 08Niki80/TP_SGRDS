@@ -131,7 +131,13 @@ MySGRDS | Visionner DS
 
 	<?php $role = session()->get('fonction');?>
 	<!-- Boutons d'action -->
-	<?php if ($role === 'ENS' && $ds['enseignant_code'] === session()->get('code')): ?>
+	<?php if (!empty($ds['id_rattrapage'])): ?>
+		<div class="action-buttons">
+			<a href="<?= base_url('rattrapage/detail/' . $ds['id_rattrapage']) ?>" class="btn-action btn-validate">
+				<span class="btn-icon">→</span> Voir le rattrapage
+			</a>
+		</div>
+	<?php elseif ($role === 'ENS' && $ds['enseignant_code'] === session()->get('code')): ?>
 		<div class="action-buttons">
 			<?= form_open('ds/refuser/' . $ds['id_ds']) ?>
 			<button type="submit" class="btn-action btn-refuse">

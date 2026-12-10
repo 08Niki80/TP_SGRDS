@@ -68,6 +68,7 @@ class RattrapageService
 		return [
 			'DSInformation' => [
 				'idDs'           => $ds['id_ds'],
+				'idRattrapage'   => $ds['id_rattrapage'],
 				'codeEnseignant' => $ds['enseignant_code'],
 				'semester'       => $ds['semestre_code'],
 				'resource'       => $ds['code_ressource'] . ' ' . $ds['nom_ressource'],

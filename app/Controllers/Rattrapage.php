@@ -54,6 +54,18 @@ class Rattrapage extends BaseController
 		return null;
 	}
 
+	/**
+	 * Un DS dont le rattrapage est déjà programmé n'en reçoit pas un second : on modifie l'existant
+	 */
+	private function verifSansRattrapage($idRattrapage)
+	{
+		if (!empty($idRattrapage)) {
+			return redirect()->to('rattrapage/detail/' . $idRattrapage)->with('error', 'Un rattrapage est déjà programmé pour ce DS.');
+		}
+
+		return null;
+	}
+
 	private function regleSalle(): string
 	{
 		$type   = (string) $this->request->getPost('type');
@@ -117,6 +129,9 @@ class Rattrapage extends BaseController
 		if ($redirect = $this->verifAttitre($data['DSInformation']['codeEnseignant'], 'ds/detail/' . $idDs)) {
 			return $redirect;
 		}
+		if ($redirect = $this->verifSansRattrapage($data['DSInformation']['idRattrapage'])) {
+			return $redirect;
+		}
 
 		$data['types'] = self::TYPES;
 
@@ -134,6 +149,9 @@ class Rattrapage extends BaseController
 			return redirect()->to('ds')->with('error', 'DS non trouvé');
 		}
 		if ($redirect = $this->verifAttitre($dsInfo['enseignant_code'], 'ds/detail/' . $idDs)) {
+			return $redirect;
+		}
+		if ($redirect = $this->verifSansRattrapage($dsInfo['id_rattrapage'])) {
 			return $redirect;
 		}
 

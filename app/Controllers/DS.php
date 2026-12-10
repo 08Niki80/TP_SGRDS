@@ -195,6 +195,9 @@ class DS extends BaseController
 		if ($ds['enseignant_code'] !== session()->get('code')) {
 			return redirect()->to('ds/detail/' . $id)->with('error', 'Seul l\'enseignant attitré peut gérer ce rattrapage.');
 		}
+		if (!empty($ds['id_rattrapage'])) {
+			return redirect()->to('ds/detail/' . $id)->with('error', 'Un rattrapage est déjà programmé pour ce DS.');
+		}
 
 		if ($this->dsService->refuserRattrapage($id)) {
 			return redirect()->to('ds')->with('success', 'Rattrapage refusé avec succès. État du DS mis à jour.');

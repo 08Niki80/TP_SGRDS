@@ -171,6 +171,8 @@ class DsModel extends Model
 			ds.heure_debut,
 			ds.duree_minutes,
 			ds.type_exam,
+			ds.etat,
+			ds.id_rattrapage,
 			ressource.code_ressource,
 			ressource.nom_ressource,
 			enseignant.code_enseignant as enseignant_code,
