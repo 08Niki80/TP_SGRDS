@@ -111,7 +111,8 @@ class RattrapageService
 
 		foreach ($students as $student) {
 			$codeEtudiant = $student['id'];
-			$justified    = ($post['justify'][$codeEtudiant] === 'on') ? 1 : 0;
+			$justified    = !empty($student['justifie'])
+				&& (($post['justify'][$codeEtudiant] ?? null) === 'on') ? 1 : 0;
 
 			$this->absenceModel->markForMakeup((int) $idDs, $codeEtudiant, $justified);
 
