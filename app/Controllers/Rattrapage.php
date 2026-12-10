@@ -6,230 +6,239 @@ use App\Controllers\BaseController;
 
 class Rattrapage extends BaseController
 {
-    protected $rattrapageService;
-    protected Connexion $connexion;
+	protected $rattrapageService;
+	protected Connexion $connexion;
 
-    private const TYPES = [
-        'MACHINE' => 'Machine',
-        'ORAL'    => 'Oral',
-        'PAPIER'  => 'Papier',
-    ];
+	private const TYPES = [
+		'MACHINE' => 'Machine',
+		'ORAL'    => 'Oral',
+		'PAPIER'  => 'Papier',
+	];
 
-    public function __construct()
-    {
-        helper(['form']);
+	private const SALLES_PAR_TYPE = [
+    'MACHINE' => ['712', '715', '718', '720', '722', '724', '727', '729', '731'],
+    'PAPIER'  => ['619', '621'],
+    'ORAL'    => ['602', '604', '617', '618', '702', '705', '706', '712', '715', '718', '720', '722', '724', '727', '729', '731'],
+	];
 
-        $this->rattrapageService = service('rattrapage');
-        $this->connexion    = new Connexion();
-    }
+	public function __construct()
+	{
+		helper(['form']);
 
-    private function verifAcces (bool $restrictEns = false)
-    {
-        if ($this->connexion->estConnecte()) {
-            return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-        }
+		$this->rattrapageService = service('rattrapage');
+		$this->connexion    = new Connexion();
+	}
 
-        if ($restrictEns && $this->connexion->estENS()) {
-            return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-        }
+	private function verifAcces (bool $restrictEns = false)
+	{
+		if ($this->connexion->estConnecte()) {
+			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
+		}
 
-        return null;
-    }
+		if ($restrictEns && $this->connexion->estENS()) {
+			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
+		}
 
-    public function index()
-    {
-        if ($redirect = $this->verifAcces()) {
-            return $redirect;
-        }
+		return null;
+	}
 
-        $perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
-        $filters = [
-            'keyword'    => $this->request->getGet('keyword') ?? '',
-            'resource'   => $this->request->getGet('resource') ?? '',
-            'semester'   => $this->request->getGet('semester') ?? '',
-            'teacher'    => $this->request->getGet('teacher') ?? '',
-            'date_debut' => $this->request->getGet('date_debut') ?? '',
-            'date_fin'   => $this->request->getGet('date_fin') ?? '',
-        ];
+	public function index()
+	{
+		if ($redirect = $this->verifAcces()) {
+			return $redirect;
+		}
 
-        $data = $this->rattrapageService->getDonneesListe($filters, $perPage);
+		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
+		$filters = [
+			'keyword'    => $this->request->getGet('keyword') ?? '',
+			'resource'   => $this->request->getGet('resource') ?? '',
+			'semester'   => $this->request->getGet('semester') ?? '',
+			'teacher'    => $this->request->getGet('teacher') ?? '',
+			'date_debut' => $this->request->getGet('date_debut') ?? '',
+			'date_fin'   => $this->request->getGet('date_fin') ?? '',
+		];
 
-        return view('rattrapage/index', $data);
-    }
+		$data = $this->rattrapageService->getDonneesListe($filters, $perPage);
 
-    public function ajout($idDs)
-    {
-        if ($redirect = $this->verifAcces(true)) {
-            return $redirect;
-        }
+		return view('rattrapage/index', $data);
+	}
 
-        $perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
-        $keyword = $this->request->getGet('keyword') ?? '';
+	public function ajout($idDs)
+	{
+		if ($redirect = $this->verifAcces(true)) {
+			return $redirect;
+		}
 
-        $data = $this->rattrapageService->getDonneesAjout($idDs, $perPage, $keyword);
-        if (!$data) {
-            return redirect()->to('ds')->with('error', 'DS non trouvé');
-        }
+		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
+		$keyword = $this->request->getGet('keyword') ?? '';
 
-        $data['types'] = self::TYPES;
+		$data = $this->rattrapageService->getDonneesAjout($idDs, $perPage, $keyword);
+		if (!$data) {
+			return redirect()->to('ds')->with('error', 'DS non trouvé');
+		}
 
-        return view('rattrapage/ajout', $data);
-    }
+		$data['types'] = self::TYPES;
 
-    public function save($idDs)
-    {
-        if ($redirect = $this->verifAcces(true)) {
-            return $redirect;
-        }
+		return view('rattrapage/ajout', $data);
+	}
 
-        $dsInfo = $this->rattrapageService->getDsDetails($idDs);
-        if (!$dsInfo) {
-            return redirect()->to('ds')->with('error', 'DS non trouvé');
-        }
+	public function save($idDs)
+	{
+		if ($redirect = $this->verifAcces(true)) {
+			return $redirect;
+		}
 
-        $post     = $this->request->getPost();
-        $perPage  = max((int) ($this->request->getGet('perPage') ?? 10), 1);
-        $keyword  = $this->request->getGet('keyword') ?? '';
-        $students = $this->rattrapageService->getEtudiantsParDs($idDs, $perPage, $keyword);
+		$dsInfo = $this->rattrapageService->getDsDetails($idDs);
+		if (!$dsInfo) {
+			return redirect()->to('ds')->with('error', 'DS non trouvé');
+		}
 
-        $justifies = $post['justify'] ?? [];
-        foreach ($students as $student) {
-            if (!isset($justifies[$student['id']])) {
-                $justifies[$student['id']] = 'off';
-            }
-        }
-        $post['justify'] = $justifies;
+		$post     = $this->request->getPost();
+		$perPage  = max((int) ($this->request->getGet('perPage') ?? 10), 1);
+		$keyword  = $this->request->getGet('keyword') ?? '';
+		$students = $this->rattrapageService->getEtudiantsParDs($idDs, $perPage, $keyword);
 
-        $rules = [
-            'semester' => 'required|in_list[' . $dsInfo['semestre_code'] . ']',
-            'resource' => 'required|in_list[' . $dsInfo['code_ressource'] . ' ' . $dsInfo['nom_ressource'] . ']',
-            'teacher'  => 'required|in_list[' . $dsInfo['enseignant_complet'] . ']',
-            'date'     => 'required|valid_date',
-            'hour'     => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
-            'type'     => 'required|in_list[MACHINE,PAPIER,ORAL]',
-            'duration' => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
-            'room'     => 'required|alpha_numeric_space|max_length[3]|min_length[3]',
-        ];
+		$justifies = $post['justify'] ?? [];
+		foreach ($students as $student) {
+			if (!isset($justifies[$student['id']])) {
+				$justifies[$student['id']] = 'off';
+			}
+		}
+		$post['justify'] = $justifies;
 
-        $validation = \Config\Services::validation();
-        $validation->setRules($rules);
-        $isValid = $validation->run($post);
+		$type = (string) $this->request->getPost('type');
+		$sallesAutorisees = self::SALLES_PAR_TYPE[$type] ?? [];
 
-        foreach ($post['justify'] as $val) 
-        {
-            if (!in_array($val, ['on', 'off'], true)) 
-            {
-                $validation->setError('justify', 'Valeur invalide pour justify');
-                $isValid = false;
-                break;
-            }
-        }
+		
+		$rules = [
+			'semester' => 'required|in_list[' . $dsInfo['semestre_code'] . ']',
+			'resource' => 'required|in_list[' . $dsInfo['code_ressource'] . ' ' . $dsInfo['nom_ressource'] . ']',
+			'teacher'  => 'required|in_list[' . $dsInfo['enseignant_complet'] . ']',
+			'date'     => 'required|valid_date',
+			'hour'     => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
+			'type'     => 'required|in_list[MACHINE,PAPIER,ORAL]',
+			'duration' => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
+			'room'     => 'required|in_list[' . implode(',', $sallesAutorisees) . ']',		
+		];
 
-        if (!$isValid) {
-            return view('rattrapage/ajout', [
-                'validation'    => $validation,
-                'DSInformation' => array_merge($post, ['idDs' => $idDs]),
-                'types'         => self::TYPES,
-                'students'      => $students,
-                'keyword'       => $keyword,
-                'old_justify'   => $post['justify'],
-            ]);
-        }
+		$validation = \Config\Services::validation();
+		$validation->setRules($rules);
+		$isValid = $validation->run($post);
 
-        if (!$this->rattrapageService->creerRattrapage($idDs, $post, $dsInfo, $students)) {
-            return redirect()->back()->withInput()->with('error', 'Erreur lors de la création du rattrapage');
-        }
+		foreach ($post['justify'] as $val) 
+		{
+			if (!in_array($val, ['on', 'off'], true)) 
+			{
+				$validation->setError('justify', 'Valeur invalide pour justify');
+				$isValid = false;
+				break;
+			}
+		}
 
-        return redirect()->to('rattrapage')->with('success', 'Rattrapage ajouté avec succès');
-    }
+		if (!$isValid) {
+			return view('rattrapage/ajout', [
+				'validation'    => $validation,
+				'DSInformation' => array_merge($post, ['idDs' => $idDs]),
+				'types'         => self::TYPES,
+				'students'      => $students,
+				'keyword'       => $keyword,
+				'old_justify'   => $post['justify'],
+			]);
+		}
 
-    public function refuser($id)
-    {
-        if ($redirect = $this->verifAcces(true)) {
-            return $redirect;
-        }
+		if (!$this->rattrapageService->creerRattrapage($idDs, $post, $dsInfo, $students)) {
+			return redirect()->back()->withInput()->with('error', 'Erreur lors de la création du rattrapage');
+		}
 
-        if (!$id) {
-            return redirect()->to('rattrapage')->with('error', 'ID du rattrapage non spécifié');
-        }
+		return redirect()->to('rattrapage')->with('success', 'Rattrapage ajouté avec succès');
+	}
 
-        if (!$this->rattrapageService->refuserRattrapage($id)) {
-            return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
-        }
+	public function refuser($id)
+	{
+		if ($redirect = $this->verifAcces(true)) {
+			return $redirect;
+		}
 
-        return redirect()->to('rattrapage')->with('success', 'Rattrapage annulé avec succès.');
-    }
+		if (!$id) {
+			return redirect()->to('rattrapage')->with('error', 'ID du rattrapage non spécifié');
+		}
 
-    public function detail($id)
-    {
-        if ($redirect = $this->verifAcces()) {
-            return $redirect;
-        }
+		if (!$this->rattrapageService->refuserRattrapage($id)) {
+			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
+		}
 
-        $perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
-        $keyword = $this->request->getGet('keyword') ?? '';
+		return redirect()->to('rattrapage')->with('success', 'Rattrapage annulé avec succès.');
+	}
 
-        $data = $this->rattrapageService->getDonneesDetail($id, $perPage, $keyword);
-        if (!$data) {
-            return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
-        }
+	public function detail($id)
+	{
+		if ($redirect = $this->verifAcces()) {
+			return $redirect;
+		}
 
-        return view('rattrapage/detail', $data);
-    }
+		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
+		$keyword = $this->request->getGet('keyword') ?? '';
 
-    public function modifier($id)
-    {
-        if ($redirect = $this->verifAcces(true)) {
-            return $redirect;
-        }
+		$data = $this->rattrapageService->getDonneesDetail($id, $perPage, $keyword);
+		if (!$data) {
+			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
+		}
 
-        $perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
-        $keyword = $this->request->getGet('keyword') ?? '';
+		return view('rattrapage/detail', $data);
+	}
 
-        $data = $this->rattrapageService->getDonneesModification($id, $perPage, $keyword);
-        if (!$data) {
-            return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
-        }
+	public function modifier($id)
+	{
+		if ($redirect = $this->verifAcces(true)) {
+			return $redirect;
+		}
 
-        $data['types']      = self::TYPES;
-        $data['validation'] = \Config\Services::validation();
+		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
+		$keyword = $this->request->getGet('keyword') ?? '';
 
-        return view('rattrapage/modifier', $data);
-    }
+		$data = $this->rattrapageService->getDonneesModification($id, $perPage, $keyword);
+		if (!$data) {
+			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
+		}
 
-    public function update($id)
-    {
-        if ($redirect = $this->verifAcces(true)) {
-            return $redirect;
-        }
+		$data['types']      = self::TYPES;
+		$data['validation'] = \Config\Services::validation();
 
-        if (!$this->rattrapageService->findRattrapage($id)) {
-            return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
-        }
+		return view('rattrapage/modifier', $data);
+	}
 
-        $rules = [
-            'date'     => 'required|valid_date',
-            'hour'     => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
-            'type'     => 'required|in_list[MACHINE,PAPIER,ORAL]',
-            'duration' => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
-            'room'     => 'required|alpha_numeric|max_length[3]|min_length[3]',
-        ];
+	public function update($id)
+	{
+		if ($redirect = $this->verifAcces(true)) {
+			return $redirect;
+		}
 
-        if (!$this->validate($rules)) {
-            return view('rattrapage/modifier', [
-                'rattrapage' => $this->rattrapageService->getRattrapageAvecDetails($id),
-                'types'      => self::TYPES,
-                'validation' => $this->validator,
-            ]);
-        }
+		if (!$this->rattrapageService->findRattrapage($id)) {
+			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
+		}
+		
+		$type = (string) $this->request->getPost('type');
+		$sallesAutorisees = self::SALLES_PAR_TYPE[$type] ?? [];
 
-        $post      = $this->request->getPost();
-        $rattrapes = $this->request->getPost('rattrape') ?? [];
+		$rules = [
+			'date'     => 'required|valid_date',
+			'hour'     => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
+			'type'     => 'required|in_list[MACHINE,PAPIER,ORAL]',
+			'duration' => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
+			'room'     => 'required|in_list[' . implode(',', $sallesAutorisees) . ']',		
+			];
 
-        if (!$this->rattrapageService->modifierRattrapage($id, $post, $rattrapes)) {
-            return redirect()->back()->withInput()->with('error', 'Erreur lors de la modification du rattrapage');
-        }
+		if (!$this->validate($rules)) {
+			return redirect()->back()->withInput();
+		}
 
-        return redirect()->to('rattrapage/detail/' . $id)->with('success', 'Rattrapage modifié avec succès');
-    }
+		$post      = $this->request->getPost();
+		$rattrapes = $this->request->getPost('rattrape') ?? [];
+
+		if (!$this->rattrapageService->modifierRattrapage($id, $post, $rattrapes)) {
+			return redirect()->back()->withInput()->with('error', 'Erreur lors de la modification du rattrapage');
+		}
+
+		return redirect()->to('rattrapage/detail/' . $id)->with('success', 'Rattrapage modifié avec succès');
+	}
 }

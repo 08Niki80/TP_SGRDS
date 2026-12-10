@@ -85,20 +85,16 @@ MySGRDS | Ajouter Rattrapage
                     <?= validation_show_error('type') ?>
                 </div>
 
-                <div class="form-group half">
-                    <label for="room">Salle</label>
-                    <?php echo form_input([
-                        'name' => 'room',
-                        'id' => 'room',
-                        'type' => 'text',
-                        'class' => 'form-input',
-                        'value' => set_value('room'),
-                        'required' => true,
-                        'placeholder' => '707',
-                        'maxlength' => 3
-                    ]); ?>
-                    <?= validation_show_error('room') ?>
-                </div>
+               <div class="form-group half">
+					<label for="room">Salle</label>
+					<?php echo form_dropdown(
+						'room',
+						['' => 'Choisir une salle'],
+						set_value('room', $rattrapage['salle'] ?? ''),
+						'class="form-select" id="room" data-actuelle="' . esc($rattrapage['salle'] ?? '') . '" required'
+					); ?>
+					<?= validation_show_error('room') ?>
+				</div>
             </div>
 
             <div class="form-group">
