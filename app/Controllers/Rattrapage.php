@@ -60,6 +60,17 @@ class Rattrapage extends BaseController
 		return true;
 	}
 
+	private function verifierHoraireRattrapage($validation, string $heure, string $duree): bool
+	{
+		$erreurs = $this->rattrapageService->verifierHoraire($heure, $duree);
+
+		foreach ($erreurs as $champ => $message) {
+			$validation->setError($champ, $message);
+		}
+
+		return $erreurs === [];
+	}
+
 	public function index()
 	{
 		if ($redirect = $this->verifAcces()) {
@@ -135,6 +146,7 @@ class Rattrapage extends BaseController
 		$isValid = $validation->run($post);
 
 		$isValid = $isValid && $this->verifierDateRattrapage($validation, $post['date'], $dsInfo['date_ds']);
+		$isValid = $isValid && $this->verifierHoraireRattrapage($validation, $post['hour'], $post['duration']);
 
 		foreach ($post['justify'] as $val) 
 		{
@@ -260,6 +272,7 @@ class Rattrapage extends BaseController
 		$isValid = $validation->run($post);
 
 		$isValid = $isValid && $this->verifierDateRattrapage($validation, $post['date'], $data['rattrapage']['date_ds']);
+		$isValid = $isValid && $this->verifierHoraireRattrapage($validation, $post['hour'], $post['duration']);
 
 		$hasSelectedJustifiedStudent = false;
 		foreach ($data['students'] as $student) {

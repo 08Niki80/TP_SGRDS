@@ -262,6 +262,22 @@ class RattrapageService
 		return true;
 	}
 
+	public function verifierHoraire(string $heure, string $duree): array
+	{
+		$minutes = $this->dureeEnMinutes($duree);
+
+		if ($minutes === 0) {
+			return ['duration' => 'La durée doit être supérieure à 0.'];
+		}
+
+		if (!$this->dsModel->horaireValide($heure, $minutes)) {
+			return ['hour' => 'Le rattrapage doit se dérouler entièrement entre '
+				. DsModel::HEURE_MIN . ' et ' . DsModel::HEURE_MAX . ' (début + durée).'];
+		}
+
+		return [];
+	}
+
 	private function dureeEnMinutes(string $duration): int
 	{
 		[$heures, $minutes] = explode(':', $duration);

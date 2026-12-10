@@ -72,7 +72,9 @@ MySGRDS | Ajouter Rattrapage
 						'class' => 'form-input',
 						'value' => set_value('hour'),
 						'required' => true,
-						'placeholder' => '13:45'
+						'placeholder' => '13:45',
+						'min' => '08:00',
+						'max' => '19:00'
 					]); ?>
 					<?= validation_show_error('hour') ?>
 				</div>

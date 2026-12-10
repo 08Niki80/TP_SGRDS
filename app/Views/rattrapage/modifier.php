@@ -77,7 +77,9 @@ MySGRDS | Modifier Rattrapage
 						'type' => 'time',
 						'class' => 'form-input',
 						'value' => set_value('hour', substr($rattrapage['heure_debut'], 0, 5)),
-						'required' => true
+						'required' => true,
+						'min' => '08:00',
+						'max' => '19:00'
 					]); ?>
 					<?= validation_show_error('hour') ?>
 				</div>
