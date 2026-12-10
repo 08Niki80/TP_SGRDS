@@ -204,6 +204,30 @@ class RattrapageService
 
 	public function modifierRattrapage($id, array $post, array $rattrapes): bool
 	{
+		$rattrapage = $this->rattrapageModel->getRattrapageAvecDetails($id);
+		if (!$rattrapage) {
+			return false;
+		}
+
+		$dateRattrapage = strtotime($post['date'] ?? '');
+		$dateDs = strtotime($rattrapage['date_ds']);
+		if ($dateRattrapage === false || $dateDs === false || $dateRattrapage <= $dateDs) {
+			return false;
+		}
+
+		$students = $this->etudiantModel->getEtudiantsPaginesParDs($rattrapage['id_ds'], 1000, null);
+		$hasSelectedJustifiedStudent = false;
+		foreach ($students as $student) {
+			if (!empty($student['justifie']) && (($rattrapes[$student['id']] ?? null) === '1')) {
+				$hasSelectedJustifiedStudent = true;
+				break;
+			}
+		}
+
+		if (!$hasSelectedJustifiedStudent) {
+			return false;
+		}
+
 		$rattrapageData = [
 			'date_rattrapage' => $post['date'],
 			'duree_minutes'   => $this->dureeEnMinutes($post['duration']),
@@ -219,11 +243,14 @@ class RattrapageService
 		$this->rattrapageModel->updateEtat($id, 'PREVU');
 
 		$rattrapage = $this->rattrapageModel->getRattrapageAvecDetails($id);
-		$students   = $this->etudiantModel->getEtudiantsPaginesParDs($rattrapage['id_ds'], 1000, null);
+		if (!$rattrapage) {
+			return false;
+		}
 
 		foreach ($students as $student) {
 			$codeEtudiant = $student['id'];
-			$rattrape     = isset($rattrapes[$codeEtudiant]) ? 1 : 0;
+			$rattrape     = !empty($student['justifie'])
+				&& (($rattrapes[$codeEtudiant] ?? null) === '1') ? 1 : 0;
 
 			$this->absenceModel->markPourRattrapage($rattrapage['id_ds'], $codeEtudiant, $rattrape);
 
