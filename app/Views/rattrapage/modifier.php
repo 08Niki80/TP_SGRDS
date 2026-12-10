@@ -152,7 +152,17 @@ MySGRDS | Modifier Rattrapage
 					</thead>
 					<tbody id="students-tbody">
 						<?php if (!empty($students)): ?>
+							<?php $oldRattrapes = $old_rattrapes ?? null; ?>
 							<?php foreach ($students as $student): ?>
+							<?php
+								$sid = $student['id'];
+								$canRattraper = !empty($student['justifie']);
+								$checked = $canRattraper && (
+									$oldRattrapes !== null
+										? (($oldRattrapes[$sid] ?? null) === '1')
+										: !empty($student['rattrape'])
+								);
+							?>
 							<tr>
 								<td><?= esc($student['id']) ?></td>
 								<td><?= esc(strtoupper($student['nom'])) ?></td>
@@ -161,10 +171,10 @@ MySGRDS | Modifier Rattrapage
 								<td><?= $student['justifie'] ? 'Oui' : 'Non' ?></td>
 								<td>
 									<?php echo form_checkbox(
-										'rattrape[' . esc($student['id']) . ']',
+										'rattrape[' . esc($sid) . ']',
 										'1',
-										set_checkbox('rattrape[' . esc($student['id']) . ']', '1', $student['rattrape']),
-										'id="rattrape_' . esc($student['id']) . '"'
+										$checked,
+										'id="rattrape_' . esc($sid) . '" ' . ($canRattraper ? '' : 'disabled')
 									); ?>
 								</td>
 							</tr>
@@ -176,6 +186,7 @@ MySGRDS | Modifier Rattrapage
 						<?php endif; ?>
 					</tbody>
 				</table>
+				<?= validation_show_error('rattrape') ?>
 
 				<div class="pagination-container">
 					<?= $pager->links('default', 'default_full') ?>

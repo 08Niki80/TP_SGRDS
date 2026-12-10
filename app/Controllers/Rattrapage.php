@@ -231,10 +231,13 @@ class Rattrapage extends BaseController
 			return $redirect;
 		}
 
-		if (!$this->rattrapageService->findRattrapage($id)) {
+		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
+		$keyword = $this->request->getGet('keyword') ?? '';
+		$data = $this->rattrapageService->getDonneesModification($id, $perPage, $keyword);
+		if (!$data) {
 			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
 		}
-		
+
 		$type = (string) $this->request->getPost('type');
 		$sallesAutorisees = self::SALLES_PAR_TYPE[$type] ?? [];
 
@@ -246,12 +249,41 @@ class Rattrapage extends BaseController
 			'room'     => 'required|in_list[' . implode(',', $sallesAutorisees) . ']',		
 		];
 
-		if (!$this->validate($rules)) 
-			return redirect()->back()->withInput();
-		
+		$post = $this->request->getPost();
+		$rattrapes = $post['rattrape'] ?? [];
+		if (!is_array($rattrapes)) {
+			$rattrapes = [];
+		}
 
-		$post      = $this->request->getPost();
-		$rattrapes = $this->request->getPost('rattrape') ?? [];
+		$validation = \Config\Services::validation();
+		$validation->setRules($rules);
+		$isValid = $validation->run($post);
+
+		if ($isValid && $post['date'] <= $data['rattrapage']['date_ds']) {
+			$validation->setError('date', 'La date du rattrapage doit être postérieure à celle du DS.');
+			$isValid = false;
+		}
+
+		$hasSelectedJustifiedStudent = false;
+		foreach ($data['students'] as $student) {
+			if (!empty($student['justifie']) && (($rattrapes[$student['id']] ?? null) === '1')) {
+				$hasSelectedJustifiedStudent = true;
+				break;
+			}
+		}
+
+		if (!$hasSelectedJustifiedStudent) {
+			$validation->setError('rattrape', 'Veuillez sélectionner au moins un étudiant avec une justification valide.');
+			$isValid = false;
+		}
+
+		if (!$isValid) {
+			return view('rattrapage/modifier', array_merge($data, [
+				'types'         => self::TYPES,
+				'validation'    => $validation,
+				'old_rattrapes' => $rattrapes,
+			]));
+		}
 
 		if (!$this->rattrapageService->modifierRattrapage($id, $post, $rattrapes)) {
 			return redirect()->back()->withInput()->with('error', 'Erreur lors de la modification du rattrapage');
