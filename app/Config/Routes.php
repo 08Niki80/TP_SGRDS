@@ -43,8 +43,7 @@ $routes->get('ds', 'DS::index');
 $routes->get('ds/ajouter', 'DS::ajout');
 $routes->post('ds/sauvegarder', 'DS::save');
 $routes->get('ds/detail/(:num)', 'DS::detail/$1');
-$routes->get('ds/valider/(:num)', 'DS::validerRattrapage/$1');
-$routes->get('ds/refuser/(:num)', 'DS::refuserRattrapage/$1');
+$routes->post('ds/refuser/(:num)', 'DS::refuserRattrapage/$1');
 $routes->get('ds/modifier/(:num)', 'DS::modifier/$1');
 $routes->post('ds/modifier/(:num)', 'DS::update/$1');
 $routes->post('ds/supprimer/(:num)', 'DS::supprimer/$1');
@@ -60,6 +59,6 @@ $routes->post('rattrapage/sauvegarder/(:num)', 'Rattrapage::save/$1');
 $routes->get('rattrapage/detail/(:num)', 'Rattrapage::detail/$1');
 $routes->get('rattrapage/modifier/(:num)', 'Rattrapage::modifier/$1');
 $routes->post('rattrapage/modifier/(:num)', 'Rattrapage::update/$1');
-$routes->get('rattrapage/refuser/(:num)', 'Rattrapage::refuser/$1');
+$routes->post('rattrapage/refuser/(:num)', 'Rattrapage::refuser/$1');
 $routes->post('rattrapage/supprimer/(:num)', 'Rattrapage::supprimer/$1');
 

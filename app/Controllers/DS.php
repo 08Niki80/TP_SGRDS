@@ -175,22 +175,10 @@ class DS extends BaseController
 		return redirect()->to('ds')->with('success', 'DS supprimé avec succès');
 	}
 
-	public function validerRattrapage($id)
-	{
-		if ($this->connexion->estConnecte()) {
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->connexion->estENS()) {
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
-		return redirect()->to('ds/detail/' . $id)->with('success', 'Rattrapage validé');
-	}
-
 	public function refuserRattrapage($id)
 	{
 		if ($this->connexion->estConnecte()) {
-			return redirect()->to('login')->with('error', 'Vous n\'êtes pas connecté.');
+			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}
 		if ($this->connexion->estENS()) {
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
