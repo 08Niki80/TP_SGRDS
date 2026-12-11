@@ -7,12 +7,11 @@ use App\Services\ProfilService;
 use App\Services\RessourceService;
 
 /**
- * Contrôleur fin : lit la requête, vérifie l'accès, délègue aux services,
- * puis choisit la vue ou la redirection.
+ * Contrôleur fin : lit la requête, délègue aux services, puis choisit la vue
+ * ou la redirection. L'accès est contrôlé par le filtre filtreAuth (Config/Routes.php).
  */
 class Profil extends BaseController
 {
-	protected $connexion;
 	protected ProfilService $profilService;
 	protected EnseignantService $enseignantService;
 	protected RessourceService $ressourceService;
@@ -21,30 +20,9 @@ class Profil extends BaseController
 	{
 		helper(['form']);
 
-		$this->connexion    = new Connexion();
 		$this->profilService     = service('profil');
 		$this->enseignantService = service('enseignant');
 		$this->ressourceService  = service('ressource');
-	}
-
-	// ------------------------------------------------------------------
-	//  Accès
-	// ------------------------------------------------------------------
-
-	private function redirigerSiNonConnecte()
-	{
-		if ($this->connexion->estConnecte()) {
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
-		return null;
-	}
-
-	private function estDirecteur(): bool
-	{
-		$session = session();
-
-		return $session->get('connected') && $session->get('fonction') === 'DE';
 	}
 
 	private function donneesVueProfil(array $utilisateur): array
@@ -63,10 +41,6 @@ class Profil extends BaseController
 
 	public function index()
 	{
-		if ($redirection = $this->redirigerSiNonConnecte()) {
-			return $redirection;
-		}
-
 		$utilisateur = $this->profilService->obtenirProfil(session()->get('code'));
 
 		return view('profil/profil', $this->donneesVueProfil($utilisateur));
@@ -74,10 +48,6 @@ class Profil extends BaseController
 
 	public function edit()
 	{
-		if ($redirection = $this->redirigerSiNonConnecte()) {
-			return $redirection;
-		}
-
 		$utilisateur = $this->profilService->obtenirProfil(session()->get('code'));
 
 		return view('profil/modification', $this->donneesVueProfil($utilisateur));
@@ -85,10 +55,6 @@ class Profil extends BaseController
 
 	public function update()
 	{
-		if ($redirection = $this->redirigerSiNonConnecte()) {
-			return $redirection;
-		}
-
 		$session = session();
 		$code    = $session->get('code');
 
@@ -122,19 +88,11 @@ class Profil extends BaseController
 
 	public function changeMotDePasse()
 	{
-		if ($redirection = $this->redirigerSiNonConnecte()) {
-			return $redirection;
-		}
-
 		return view('profil/modifier_mdp');
 	}
 
 	public function saveMotDePasse()
 	{
-		if ($redirection = $this->redirigerSiNonConnecte()) {
-			return $redirection;
-		}
-
 		$regles = [
 			'current_password' => 'required',
 			'new_password'     => 'required|min_length[8]',
@@ -174,19 +132,11 @@ class Profil extends BaseController
 
 	public function createEnseignant()
 	{
-		if (! $this->estDirecteur()) {
-			return redirect()->to(site_url('profil'));
-		}
-
 		return view('profil/creer_enseignant');
 	}
 
 	public function storeEnseignant()
 	{
-		if (! $this->estDirecteur()) {
-			return redirect()->to(site_url('profil'));
-		}
-
 		$regles = [
 			'nom'      => 'required|min_length[2]|max_length[50]',
 			'prenom'   => 'required|min_length[2]|max_length[50]',
@@ -217,10 +167,6 @@ class Profil extends BaseController
 
 	public function gestionRessources()
 	{
-		if ($redirection = $this->redirigerSiNonConnecte()) {
-			return $redirection;
-		}
-
 		return view('profil/gestion_ressources', [
 			'teacherResources' => $this->ressourceService->obtenirCodesRessourcesEnseignant(session()->get('code')),
 		]);
@@ -228,10 +174,6 @@ class Profil extends BaseController
 
 	public function updateRessources()
 	{
-		if ($redirection = $this->redirigerSiNonConnecte()) {
-			return $redirection;
-		}
-
 		$this->ressourceService->mettreAJourRessourcesEnseignant(
 			session()->get('code'),
 			$this->request->getPost('resources') ?? []

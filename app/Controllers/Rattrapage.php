@@ -8,7 +8,6 @@ use App\Models\RattrapageModel;
 class Rattrapage extends BaseController
 {
 	protected $rattrapageService;
-	protected Connexion $connexion;
 
 	private const TYPES = [
 		'MACHINE' => 'Machine',
@@ -27,20 +26,6 @@ class Rattrapage extends BaseController
 		helper(['form']);
 
 		$this->rattrapageService = service('rattrapage');
-		$this->connexion    = new Connexion();
-	}
-
-	private function verifAcces (bool $restrictEns = false)
-	{
-		if ($this->connexion->estConnecte()) {
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
-		if ($restrictEns && $this->connexion->estENS()) {
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
-		return null;
 	}
 
 	/**
@@ -98,10 +83,6 @@ class Rattrapage extends BaseController
 
 	public function index()
 	{
-		if ($redirect = $this->verifAcces()) {
-			return $redirect;
-		}
-
 		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
 		$filters = [
 			'keyword'    => $this->request->getGet('keyword') ?? '',
@@ -126,10 +107,6 @@ class Rattrapage extends BaseController
 
 	public function ajout($idDs)
 	{
-		if ($redirect = $this->verifAcces(true)) {
-			return $redirect;
-		}
-
 		$data = $this->rattrapageService->getDonneesAjout($idDs);
 		if (!$data) {
 			return redirect()->to('ds')->with('error', 'DS non trouvé');
@@ -148,10 +125,6 @@ class Rattrapage extends BaseController
 
 	public function save($idDs)
 	{
-		if ($redirect = $this->verifAcces(true)) {
-			return $redirect;
-		}
-
 		$dsInfo = $this->rattrapageService->getDsDetails($idDs);
 		if (!$dsInfo) {
 			return redirect()->to('ds')->with('error', 'DS non trouvé');
@@ -252,10 +225,6 @@ class Rattrapage extends BaseController
 
 	public function refuser($id)
 	{
-		if ($redirect = $this->verifAcces(true)) {
-			return $redirect;
-		}
-
 		if (!$id) {
 			return redirect()->to('rattrapage')->with('error', 'ID du rattrapage non spécifié');
 		}
@@ -275,10 +244,6 @@ class Rattrapage extends BaseController
 
 	public function detail($id)
 	{
-		if ($redirect = $this->verifAcces()) {
-			return $redirect;
-		}
-
 		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
 		$keyword = $this->request->getGet('keyword') ?? '';
 
@@ -292,10 +257,6 @@ class Rattrapage extends BaseController
 
 	public function modifier($id)
 	{
-		if ($redirect = $this->verifAcces(true)) {
-			return $redirect;
-		}
-
 		$data = $this->rattrapageService->getDonneesModification($id);
 		if (!$data) {
 			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
@@ -312,10 +273,6 @@ class Rattrapage extends BaseController
 
 	public function update($id)
 	{
-		if ($redirect = $this->verifAcces(true)) {
-			return $redirect;
-		}
-
 		$data = $this->rattrapageService->getDonneesModification($id);
 		if (!$data) {
 			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
@@ -390,10 +347,6 @@ class Rattrapage extends BaseController
 
 	public function supprimer ($id)
 	{
-		if ($redirect = $this->verifAcces(true)) {
-			return $redirect;
-		}
-
 		$rattrapage = $this->rattrapageService->findRattrapage($id);
 		if (!$rattrapage) {
 			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');

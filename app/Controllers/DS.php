@@ -3,27 +3,20 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use App\Controllers\Connexion;
 
 class DS extends BaseController
 {
 	protected $dsService;
-	protected $connexion;
 
 	public function __construct()
 	{
 		helper(['form']);
 
-		$this->dsService      = service('ds');
-		$this->connexion = new Connexion();
+		$this->dsService = service('ds');
 	}
 
 	public function index()
 	{
-		if ($this->connexion->estConnecte()) {
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
 		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
 		$filters = [
 			'keyword'    => $this->request->getGet('keyword') ?? '',
@@ -41,11 +34,6 @@ class DS extends BaseController
 
 	public function detail($id = null)
 	{
-		if ($this->connexion->estConnecte()) {
-			session()->setTempdata('redirect_after_login', 'ds/detail/' . $id, 300);
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
 		if (!$id) {
 			return redirect()->to('ds')->with('error', 'ID du DS non spécifié');
 		}
@@ -63,13 +51,6 @@ class DS extends BaseController
 
 	public function ajout()
 	{
-		if ($this->connexion->estConnecte()) {
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->connexion->estDE()) {
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		$semester = $this->request->getGet('semester') ?? 'S1';
 
 		$data = $this->dsService->getDonneesAjout($semester);
@@ -79,13 +60,6 @@ class DS extends BaseController
 
 	public function save()
 	{
-		if ($this->connexion->estConnecte()) {
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->connexion->estDE()) {
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		$codes = $this->dsService->getCodesValidation();
 
 		$rules = [
@@ -110,13 +84,6 @@ class DS extends BaseController
 
 	public function modifier($id)
 	{
-		if ($this->connexion->estConnecte()) {
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->connexion->estDE()) {
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		$data = $this->dsService->getDonneesModification($id);
 		if (!$data) {
 			return redirect()->to('DS')->with('error', 'DS non trouvé');
@@ -127,13 +94,6 @@ class DS extends BaseController
 
 	public function update($id)
 	{
-		if ($this->connexion->estConnecte()) {
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->connexion->estDE()) {
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		$ds = $this->dsService->getDsAvecDetails($id);
 		if (!$ds) {
 			return redirect()->to('DS')->with('error', 'DS non trouvé');
@@ -160,13 +120,6 @@ class DS extends BaseController
 
 	public function supprimer ($id)
 	{
-		if ($this->connexion->estConnecte()) 
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		
-		if ($this->connexion->estDE()) 
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		
-
 		$resultat = $this->dsService->supprimerDs((int) $id);
 
 		if (!$resultat) 
@@ -177,12 +130,6 @@ class DS extends BaseController
 
 	public function refuserRattrapage($id)
 	{
-		if ($this->connexion->estConnecte()) {
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->connexion->estENS()) {
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
 		if (!$id) {
 			return redirect()->to('ds')->with('error', 'ID du DS non spécifié');
 		}

@@ -30,26 +30,6 @@ class Connexion extends BaseController
 	}
 
 	// -------------------------------------------------------------------
-	//  Contrôles d'accès
-	//  ATTENTION : ces méthodes retournent true quand l'accès est REFUSÉ
-	// -------------------------------------------------------------------
-
-	public function estConnecte()
-	{
-		return ! session()->get('connected');
-	}
-
-	public function estDE()
-	{
-		return session()->get('fonction') !== 'DE';
-	}
-
-	public function estENS()
-	{
-		return session()->get('fonction') !== 'ENS';
-	}
-
-	// -------------------------------------------------------------------
 	//  Connexion
 	// -------------------------------------------------------------------
 
@@ -103,7 +83,7 @@ class Connexion extends BaseController
 
 		$urlRedirection = session()->getTempdata('redirect_after_login');
 		if ($urlRedirection) {
-			return redirect()->to(site_url($urlRedirection))->with('success', 'Connexion réussie. Redirection vers le détail DS.');
+			return redirect()->to(site_url($urlRedirection))->with('success', 'Connexion réussie.');
 		}
 
 		return redirect()->to(site_url('rattrapage'));
