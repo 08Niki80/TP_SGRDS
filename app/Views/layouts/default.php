@@ -57,27 +57,13 @@ if ($session->get('connected')) {
                     <a class="btn btn-custom me-2" href="<?= base_url('ds/ajouter') ?>">+ Ajouter un DS</a>
                 <?php endif; ?>
 
-                <?php if ($userFirstName && $userName): ?>
-                    <div class="navbar-profile-name" style="font-weight:600; color:#222; font-family: 'Itim', cursive; line-height: 1.2; text-align: right;">
-                        <div><?= $userFirstName ?></div>
-                        <div><?= $userName ?></div>
-                    </div>
-                <?php endif; ?>
-
                 <a class="btn btn-custom-profile" href="<?= base_url('profil') ?>">
-                    <?php
-                    $photoUrl = session()->get('photo');
-                    if (empty($photoUrl) && session()->get('connected')) {
-                        $model = new \App\Models\EnseignantModel();
-                        $user = $model->find(session()->get('code'));
-                        if (!empty($user['photo'])) {
-                            $photoUrl = $user['photo'];
-                            session()->set('photo', $photoUrl);
-                        }
-                    }
-                    $finalUrl = !empty($photoUrl) ? base_url($photoUrl) : 'https://cdn-icons-png.flaticon.com/512/1946/1946429.png';
-                    ?>
-                    <img class="navbar-profile-img" src="<?= $finalUrl ?>" alt="Profil" />
+                    <?php if ($userFirstName && $userName): ?>
+                        <span><?= $userFirstName ?></span>
+                        <span><?= $userName ?></span>
+                    <?php else: ?>
+                        Profil
+                    <?php endif; ?>
                 </a>
             </div>
         </div>

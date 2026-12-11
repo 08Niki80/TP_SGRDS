@@ -76,25 +76,22 @@
 
 .my-navbar .btn-custom-profile {
     background-color: #5ABD89;
-    border-radius: 10px;
-    width: 80px;
-    height: 80px;
+    color: #EFEFEF;
+    font-weight: 600;
+    font-size: 1.1rem;
+    line-height: 1.2;
+    min-width: 80px;
+    min-height: 80px;
+    padding: 10px 20px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     border: none;
-    position: relative;
-    overflow: visible;
-    padding: 0;
     text-decoration: none;
 }
 
-.my-navbar .navbar-profile-img {
-    width: 60px;
-    height: 60px;
-    object-fit: cover;
-    border-radius: 50%;
-    background: #EFEFEF;
-    position: relative;
-    z-index: 2;
+.my-navbar .btn-custom-profile:hover {
+    background-color: #009371;
+    color: #EFEFEF;
 }

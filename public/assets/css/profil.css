@@ -55,22 +55,9 @@
     flex-shrink: 0;
 }
 
-.profile-photo-block {
-    width: 180px;
-    height: 180px;
-    margin-bottom: 30px;
-    position: relative;
-
-    margin-right: 10px;
-}
-
-.profile-photo-round {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 4px solid #2F4F4F;
-    background-color: white;
+/* Les libellés Email et Identifiant commencent sous le bloc nom (180px + 30px de marge) */
+.compte-left-labels {
+    margin-top: 210px;
 }
 
 .compte-name-block {
@@ -230,12 +217,6 @@ input.compte-info {
     color: white;
 }
 
-.edit-photo-btn {
-    position: absolute;
-    top: 0;
-    width: 100%;
-}
-
 .compte-left {
     display: flex;
     flex-direction: column;
@@ -262,24 +243,6 @@ input.compte-info {
     opacity: 1;
     margin: 10px 0;
     flex-shrink: 0;
-}
-
-.profile-photo-block {
-    width: 180px;
-    height: 180px;
-    margin-bottom: 30px;
-    position: relative;
-
-    margin-right: 10px;
-}
-
-.profile-photo-round {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 4px solid #2F4F4F;
-    background-color: white;
 }
 
 .compte-name-block {
@@ -423,14 +386,6 @@ input.compte-info {
     height: 35px;
     margin: 0;
     color: white;
-}
-
-.edit-photo-btn {
-    position: absolute;
-    top: 0;
-    right: 0;
-    cursor: pointer;
-    z-index: 10;
 }
 
 /* Styles supprimés car définis dans default.css */

@@ -26,34 +26,9 @@ MySGRDS | Modification Compte
 
     <?= validation_list_errors() ?>
 
-    <?= form_open_multipart('profil/mettre-a-jour', ['class' => 'form-modification']) ?>
+    <?= form_open('profil/mettre-a-jour', ['class' => 'form-modification']) ?>
 
     <div class="compte-layout">
-
-        <div class="compte-left">
-            <div class="profile-photo-block">
-                <?php if (!empty($user['photo'])) : ?>
-                    <img src="<?= base_url($user['photo']); ?>" alt="Profil" class="profile-photo-round">
-                <?php else : ?>
-                    <img src="https://via.placeholder.com/180" alt="Profil" class="profile-photo-round">
-                <?php endif; ?>
-
-                <div class="photo-input-group">
-                    <?php echo form_upload('photo', '', 'id="photo"'); ?>
-
-                    <?php
-                    echo form_label('Changer la photo', 'photo', [
-                        'class' => 'btn-action btn-primary btn-photo'
-                    ]);
-                    ?>
-                    <?= validation_show_error('photo') ?>
-                    <p class="photo-help-text"><small>Max 2 Mo (JPG, PNG)</small></p>
-                </div>
-            </div>
-
-        </div>
-
-        <div class="compte-separator"></div>
 
         <div class="compte-right">
             <div class="compte-name-block">
