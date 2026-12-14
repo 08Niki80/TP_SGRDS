@@ -19,8 +19,6 @@ class AbsenceSeeder extends Seeder
 			[4, 'ph000008', true, false],
 			[5, 'li000009', false, false],
 			[6, 'cj000010', true, false],
-			[7, 'ma000001', true, true],
-			[7, 'cc000003', true, false],
 		];
 
 		$data = [];

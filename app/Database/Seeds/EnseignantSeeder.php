@@ -21,7 +21,6 @@ class EnseignantSeeder extends Seeder
 			['gq000006', 'Griette',    'Quentin',    'ENS'],
 			['lq000007', 'Laffeach',   'Quentin',    'ENS'],
 			['nl000008', 'Nivet',      'Laurence',   'ENS'],
-			['ll240582', 'Leprevost',   'Lucas',     'ENS'],
 		];
 
 		foreach ($enseignants as [$code, $nom, $prenom, $fonction]) 
