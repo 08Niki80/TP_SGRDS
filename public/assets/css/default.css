@@ -219,12 +219,6 @@ main.container {
     background-color: #009371;
 }
 
-.navbar-profile-img {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-}
-
 .search-row {
     flex-direction: row;
     align-items: flex-end;
@@ -413,12 +407,6 @@ main.container {
 
 .pagination-btn:hover:not(.active) {
     background-color: #009371;
-}
-
-.navbar-profile-img {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
 }
 
 .search-row {

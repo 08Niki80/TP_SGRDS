@@ -332,9 +332,22 @@ class RattrapageService
 
 	public function supprimerRattrapage(int $id) :bool
 	{
-		if (!$this->rattrapageModel->find($id)) 
+		if (!$this->rattrapageModel->find($id))
 			return false;
-		
-		return $this->rattrapageModel->supprimerRattrapage($id);	
+
+		$db = db_connect();
+		$db->transStart();
+
+		// les DS du rattrapage redeviennent en attente et leurs absents ne sont plus convoqués
+		foreach ($this->dsModel->where('id_rattrapage', $id)->findAll() as $ds) {
+			$this->dsModel->majDs($ds['id_ds'], ['id_rattrapage' => null, 'etat' => 'EN ATTENTE']);
+			$this->absenceModel->where('id_ds', $ds['id_ds'])->set('mail_envoye', false)->update();
+		}
+
+		$this->rattrapageModel->supprimerRattrapage($id);
+
+		$db->transComplete();
+
+		return $db->transStatus();
 	}
 }

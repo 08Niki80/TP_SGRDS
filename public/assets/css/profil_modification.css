@@ -1,30 +1,5 @@
 /* --- Styles spécifiques au formulaire de modification --- */
 
-/* Masquer l'input file natif (moche) */
-#photo {
-    display: none;
-}
-
-/* Style du bouton "Changer la photo" */
-.btn-photo {
-    margin-top: 15px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    padding: 8px 15px;
-    display: inline-block;
-}
-
-.photo-input-group {
-    text-align: center;
-}
-
-.photo-help-text {
-    margin-top: 5px;
-    margin-bottom: 0;
-    color: white;
-    font-size: 0.8rem;
-}
-
 /* Style des champs input (Nom, Prénom, Email) */
 .form-control {
     width: 100%;
@@ -65,38 +40,12 @@
 .mt-15 { margin-top: 15px; }
 .mt-20 { margin-top: 20px; }
 
-.compte-left {
-    justify-content: flex-start !important; 
-    padding-top: 10px; /* Petit ajustement pour s'aligner avec le champ Nom à droite */
+/* Sans colonne de gauche, le formulaire prend toute la largeur */
+.form-modification .compte-right {
+    flex: 1 1 100%;
 }
 
-.profile-photo-block {
-    margin-top: 0; 
-    margin-right: 40px;
-    margin-bottom: 40px; 
-    
-    display: flex;
-    flex-direction: column;
-    align-items: center; 
-    width: 180px !important;
-}
-
-.profile-photo-round {
-    /* 1. On force les dimensions à être carrées */
-    width: 180px !important;
-    height: 180px !important;
-    
-    /* 2. Empêche la déformation si l'image source n'est pas carrée */
-    object-fit: cover; 
-    
-    /* 3. Assure que c'est bien rond */
-    border-radius: 50%;
-    
-    /* 4. Empêche l'image de s'écraser ou s'étirer à cause du Flexbox */
-    flex-shrink: 0; 
-    display: block;
-    
-    /* On garde votre bordure */
-    border: 4px solid #2F4F4F; 
-    background-color: white;
+.form-modification .compte-name-block {
+    min-height: 0;
+    margin-bottom: 0;
 }

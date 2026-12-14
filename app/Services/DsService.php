@@ -6,6 +6,7 @@ use App\Models\AbsenceModel;
 use App\Models\DsModel;
 use App\Models\EnseignantModel;
 use App\Models\EtudiantModel;
+use App\Models\RattrapageModel;
 use App\Models\RessourceModel;
 use App\Models\SemestreModel;
 
@@ -17,6 +18,7 @@ class DsService
 	protected $enseignantModel;
 	protected $etudiantModel;
 	protected $absenceModel;
+	protected $rattrapageModel;
 	protected $notificationService;
 
 	public function __construct()
@@ -27,6 +29,7 @@ class DsService
 		$this->enseignantModel     = new EnseignantModel();
 		$this->etudiantModel       = new EtudiantModel();
 		$this->absenceModel        = new AbsenceModel();
+		$this->rattrapageModel     = new RattrapageModel();
 		$this->notificationService = service('notification');
 	}
 
@@ -209,11 +212,23 @@ class DsService
 
 	public function supprimerDs(int $id) :bool
 	{
-		if (!$this->dsModel->find($id)) 
+		$ds = $this->dsModel->find($id);
+		if (!$ds) 
 			return false;
-		
 
-		return $this->dsModel->supprimerDs($id);	
+		$db = db_connect();
+		$db->transStart();
+
+		$this->dsModel->supprimerDs($id);
+
+		// sans son DS le rattrapage n'a plus de sens, sauf s'il en regroupe d'autres
+		if (!empty($ds['id_rattrapage']) && $this->dsModel->where('id_rattrapage', $ds['id_rattrapage'])->countAllResults() === 0) {
+			$this->rattrapageModel->supprimerRattrapage($ds['id_rattrapage']);
+		}
+
+		$db->transComplete();
+
+		return $db->transStatus();
 	}
 
 	public function refuserRattrapage($id, string $commentaire = '')
